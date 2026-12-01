@@ -132,6 +132,119 @@ title: Arrangements
             font-size: 1.2rem;
         }
 
+        /* Arrangement Detail Modal Styles (README + full score) */
+        #arrangement-modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        #arrangement-modal-content {
+            background: #222;
+            color: #ddd;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        #arrangement-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        #arrangement-modal-title {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #d3d3d3;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 2rem;
+        }
+
+        #arrangement-modal-content .arrangement-visualizers-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        #arrangement-markdown-container {
+            background: #333;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: sans-serif;
+            line-height: 1.6;
+        }
+
+        #arrangement-markdown-container h1, #arrangement-markdown-container h2, #arrangement-markdown-container h3 {
+            color: #fff;
+        }
+
+        #arrangement-markdown-container a {
+            color: #4da6ff;
+            text-decoration: none;
+        }
+
+        #arrangement-markdown-container a:hover {
+            text-decoration: underline;
+        }
+
+        #arrangement-pdf-container {
+            width: 100%;
+            height: 85vh;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #e6e6e6;
+            -webkit-overflow-scrolling: touch;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        #arrangement-pdf-container .pdf-page-canvas {
+            max-width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            #arrangement-modal-content {
+                padding: 20px 15px;
+                width: 95%;
+            }
+            #arrangement-pdf-container {
+                height: 80vh;
+            }
+            #arrangement-modal-title {
+                font-size: 1.5rem;
+            }
+        }
+
         /* Parts Modal Styles */
         #parts-modal-overlay {
             display: none;
@@ -281,6 +394,25 @@ title: Arrangements
         </div>
     </div>
 
+    <!-- Arrangement Detail Modal (README + full score) -->
+    <div id="arrangement-modal-overlay">
+        <div id="arrangement-modal-content">
+            <button id="arrangement-modal-close">&times;</button>
+            <h2 id="arrangement-modal-title">Arrangement Details</h2>
+
+            <div class="arrangement-visualizers-container">
+                <div id="arrangement-markdown-container">
+                    <div style="color: #999; text-align: center; font-family: monospace;">Loading description...</div>
+                </div>
+
+                <div id="arrangement-pdf-container" style="display: none;"></div>
+            </div>
+            <a id="arrangement-score-link" class="repo-button" style="margin-top: 20px; display: none;" target="_blank" rel="noopener noreferrer">Open Score in New Tab</a>
+            <button id="arrangement-parts-link" class="repo-button" style="margin-top: 10px; display: none; border: none; cursor: pointer; width: 100%;">Parts</button>
+            <a id="arrangement-github-link" class="repo-button" style="margin-top: 10px; display: none;" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+        </div>
+    </div>
+
     <!-- Parts Modal -->
     <div id="parts-modal-overlay">
         <div id="parts-modal-content">
@@ -389,6 +521,186 @@ title: Arrangements
                 const container = wrapper.querySelector('#button-container');
                 const apiUrl = 'https://api.github.com/repos/cju-media/Scores/git/trees/main?recursive=1';
                 const repoUrlBase = 'https://github.com/cju-media/Scores/tree/main/Arrangements/';
+
+                // Load pdf.js dynamically
+                function loadPdfJs(callback) {
+                    if (window['pdfjs-dist/build/pdf']) {
+                        window.pdfjsLib = window['pdfjs-dist/build/pdf'];
+                        callback();
+                        return;
+                    }
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js';
+                    script.onload = () => {
+                        window.pdfjsLib = window['pdfjs-dist/build/pdf'];
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+                        callback();
+                    };
+                    document.head.appendChild(script);
+                }
+
+                // Load marked.js dynamically
+                function loadMarked(callback) {
+                    if (window.marked) {
+                        callback();
+                        return;
+                    }
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+                    script.onload = callback;
+                    document.head.appendChild(script);
+                }
+
+                // Render a PDF into the container, drawing only pages near the viewport
+                function renderPdf(pdfUrl, pdfContainer) {
+                    pdfContainer.style.display = 'block';
+                    pdfContainer.innerHTML = '<div style="color: #999; text-align: center; font-family: monospace; padding: 20px;">Loading PDF...</div>';
+
+                    loadPdfJs(() => {
+                        pdfjsLib.getDocument(pdfUrl).promise.then(pdf => {
+                            pdfContainer.innerHTML = '';
+                            const numPages = pdf.numPages;
+
+                            // Use page 1 to establish the scale so pages fit the container width
+                            pdf.getPage(1).then(firstPage => {
+                                const unscaledViewport = firstPage.getViewport({ scale: 1.0 });
+                                const padding = 20;
+                                const scale = (pdfContainer.clientWidth - padding) / unscaledViewport.width;
+                                const viewport = firstPage.getViewport({ scale: scale });
+                                const pageHeight = viewport.height;
+                                const pageWidth = viewport.width;
+                                const margin = Math.floor(pageHeight * 10) + 'px';
+
+                                const pageObserver = new IntersectionObserver((entries) => {
+                                    entries.forEach(entry => {
+                                        const pageNum = parseInt(entry.target.dataset.pageNumber, 10);
+                                        if (entry.isIntersecting) {
+                                            if (!entry.target.dataset.rendering) {
+                                                entry.target.dataset.rendering = 'true';
+                                                pdf.getPage(pageNum).then(page => {
+                                                    const canvas = document.createElement('canvas');
+                                                    canvas.className = 'pdf-page-canvas';
+                                                    const context = canvas.getContext('2d');
+                                                    const outputScale = window.devicePixelRatio || 1;
+                                                    canvas.width = Math.floor(pageWidth * outputScale);
+                                                    canvas.height = Math.floor(pageHeight * outputScale);
+                                                    canvas.style.width = Math.floor(pageWidth) + 'px';
+                                                    canvas.style.height = Math.floor(pageHeight) + 'px';
+                                                    const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+                                                    entry.target.appendChild(canvas);
+                                                    page.render({
+                                                        canvasContext: context,
+                                                        transform: transform,
+                                                        viewport: page.getViewport({ scale: scale })
+                                                    });
+                                                });
+                                            }
+                                        } else {
+                                            // Page left the buffer window, free its canvas
+                                            entry.target.innerHTML = '';
+                                            entry.target.dataset.rendering = '';
+                                        }
+                                    });
+                                }, { root: pdfContainer, rootMargin: `${margin} 0px ${margin} 0px` });
+
+                                for (let i = 1; i <= numPages; i++) {
+                                    const pageWrapper = document.createElement('div');
+                                    pageWrapper.className = 'pdf-page-wrapper';
+                                    pageWrapper.dataset.pageNumber = i;
+                                    pageWrapper.style.width = Math.floor(pageWidth) + 'px';
+                                    pageWrapper.style.height = Math.floor(pageHeight) + 'px';
+                                    pageWrapper.style.margin = '0 auto 20px auto';
+                                    pageWrapper.style.backgroundColor = '#fff';
+                                    pageWrapper.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+                                    pageWrapper.style.display = 'flex';
+                                    pageWrapper.style.alignItems = 'center';
+                                    pageWrapper.style.justifyContent = 'center';
+                                    pdfContainer.appendChild(pageWrapper);
+                                    pageObserver.observe(pageWrapper);
+                                }
+                            });
+                        }).catch(err => {
+                            console.error('Error loading PDF: ', err);
+                            pdfContainer.innerHTML = '<div style="color: red; padding: 20px; text-align: center;">Failed to load PDF viewer. Please try opening in GitHub.</div>';
+                        });
+                    });
+                }
+
+                // Open the detail modal: README description, full score viewer, and Parts/GitHub links
+                function openArrangementModal(readmeUrl, pdfUrl, titleText, githubUrl, partsFiles) {
+                    const modal = document.getElementById('arrangement-modal-overlay');
+                    if (!modal) return;
+
+                    const title = document.getElementById('arrangement-modal-title');
+                    const mdContainer = document.getElementById('arrangement-markdown-container');
+                    const pdfContainer = document.getElementById('arrangement-pdf-container');
+                    const githubLink = document.getElementById('arrangement-github-link');
+                    const partsLink = document.getElementById('arrangement-parts-link');
+                    const scoreLink = document.getElementById('arrangement-score-link');
+
+                    if (title) title.textContent = titleText;
+
+                    pdfContainer.style.display = 'none';
+                    pdfContainer.innerHTML = '';
+
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+
+                    // Update URL hash so the arrangement can be linked to directly
+                    history.pushState(null, null, '#' + encodeURIComponent(titleText));
+
+                    if (readmeUrl) {
+                        mdContainer.style.display = '';
+                        mdContainer.innerHTML = '<div style="color: #999; text-align: center; font-family: monospace;">Loading description...</div>';
+                        fetch(readmeUrl)
+                            .then(res => {
+                                if (!res.ok) throw new Error('Failed to fetch README');
+                                return res.text();
+                            })
+                            .then(mdText => {
+                                // Strip hashtag lines before rendering so they are hidden from visitors
+                                const cleanText = mdText.replace(/(?:^|\n)#\s*.+/g, '').trim();
+                                loadMarked(() => {
+                                    mdContainer.innerHTML = marked.parse(cleanText);
+                                    mdContainer.querySelectorAll('a').forEach(link => {
+                                        link.setAttribute('target', '_blank');
+                                        link.setAttribute('rel', 'noopener noreferrer');
+                                    });
+                                });
+                            })
+                            .catch(err => {
+                                console.error(err);
+                                mdContainer.innerHTML = '<div style="color: red;">Failed to load description.</div>';
+                            });
+                    } else {
+                        mdContainer.style.display = 'none';
+                        mdContainer.innerHTML = '';
+                    }
+
+                    if (pdfUrl) renderPdf(pdfUrl, pdfContainer);
+
+                    if (partsFiles && partsFiles.length && partsLink) {
+                        partsLink.style.display = 'block';
+                        partsLink.onclick = () => openPartsModal(titleText, partsFiles);
+                    } else if (partsLink) {
+                        partsLink.style.display = 'none';
+                        partsLink.onclick = null;
+                    }
+
+                    if (githubUrl && githubLink) {
+                        githubLink.href = githubUrl;
+                        githubLink.style.display = 'block';
+                    } else if (githubLink) {
+                        githubLink.style.display = 'none';
+                    }
+
+                    if (pdfUrl && scoreLink) {
+                        scoreLink.href = pdfUrl;
+                        scoreLink.style.display = 'block';
+                    } else if (scoreLink) {
+                        scoreLink.style.display = 'none';
+                    }
+                }
 
                 // Build a glitchy repo-button styled item, matching the arrangement list buttons
                 function buildGlitchButton(labelText) {
@@ -582,7 +894,11 @@ title: Arrangements
                     const partsCloseBtn = document.getElementById('parts-modal-close');
                     const closePartsModal = () => {
                         partsOverlay.style.display = 'none';
-                        document.body.style.overflow = '';
+                        // Keep body scroll locked if the detail modal is still open underneath
+                        const detail = document.getElementById('arrangement-modal-overlay');
+                        if (!detail || detail.style.display !== 'flex') {
+                            document.body.style.overflow = '';
+                        }
                     };
 
                     if (partsCloseBtn) partsCloseBtn.addEventListener('click', closePartsModal);
@@ -599,12 +915,43 @@ title: Arrangements
                     });
 
                     if (!window.arrangementsPartsKeydownAttached) {
+                        // Capture phase so Escape closes only the parts modal when stacked on the detail modal
                         document.addEventListener('keydown', (e) => {
                             if (partsOverlay.style.display === 'flex' && e.key === 'Escape') {
+                                e.stopImmediatePropagation();
                                 closePartsModal();
                             }
-                        });
+                        }, true);
                         window.arrangementsPartsKeydownAttached = true;
+                    }
+                }
+
+                // Detail modal close logic
+                const detailOverlay = document.getElementById('arrangement-modal-overlay');
+                if (detailOverlay) {
+                    const detailCloseBtn = document.getElementById('arrangement-modal-close');
+                    const closeDetailModal = () => {
+                        detailOverlay.style.display = 'none';
+                        document.body.style.overflow = '';
+                        const pdfContainer = document.getElementById('arrangement-pdf-container');
+                        if (pdfContainer) pdfContainer.innerHTML = '';
+                        if (window.location.hash) {
+                            history.replaceState(null, null, window.location.pathname + window.location.search);
+                        }
+                    };
+
+                    if (detailCloseBtn) detailCloseBtn.addEventListener('click', closeDetailModal);
+                    detailOverlay.addEventListener('click', (e) => {
+                        if (e.target === detailOverlay) closeDetailModal();
+                    });
+
+                    if (!window.arrangementsDetailKeydownAttached) {
+                        document.addEventListener('keydown', (e) => {
+                            if (detailOverlay.style.display === 'flex' && e.key === 'Escape') {
+                                closeDetailModal();
+                            }
+                        });
+                        window.arrangementsDetailKeydownAttached = true;
                     }
                 }
 
@@ -695,8 +1042,28 @@ title: Arrangements
                                     };
                                 });
 
-                            // If this arrangement has parts, clicking the button opens the parts modal
-                            if (partsFiles.length) {
+                            const readmeFile = dir.files.find(f => f.name.toLowerCase() === 'readme.md');
+                            // Only top-level PDFs (not ones inside 'Parts'); prefer one named "full score"
+                            const topLevelPdfs = dir.files.filter(f => f.name.toLowerCase().endsWith('.pdf') && !f.name.includes('/'));
+                            const pdfFile = topLevelPdfs.find(f => /full\s*score/i.test(f.name)) || topLevelPdfs[0];
+                            const dirBase = `Arrangements/${encodeURIComponent(dir.path)}/`;
+
+                            if (readmeFile || pdfFile) {
+                                // Same behaviour as the scores page: open the detail modal
+                                link.dataset.opensModal = 'true';
+                                link.addEventListener('click', (e) => {
+                                    e.preventDefault();
+                                    const rawReadmeUrl = readmeFile
+                                        ? `https://raw.githubusercontent.com/cju-media/Scores/main/${dirBase}${encodeURIComponent(readmeFile.name)}`
+                                        : null;
+                                    const rawPdfUrl = pdfFile
+                                        ? `https://cdn.jsdelivr.net/gh/cju-media/Scores@main/${dirBase}${encodeURIComponent(pdfFile.name)}`
+                                        : null;
+                                    openArrangementModal(rawReadmeUrl, rawPdfUrl, dir.path, repoUrlBase + encodeURIComponent(dir.path), partsFiles);
+                                });
+                            } else if (partsFiles.length) {
+                                // No description or score, but has parts: open the parts modal directly
+                                link.dataset.opensModal = 'true';
                                 link.addEventListener('click', (e) => {
                                     e.preventDefault();
                                     openPartsModal(dir.path, partsFiles);
@@ -705,6 +1072,19 @@ title: Arrangements
 
                             container.appendChild(link);
                         });
+
+                        // Open an arrangement automatically if the URL hash names one
+                        if (window.location.hash) {
+                            const hashValue = decodeURIComponent(window.location.hash.substring(1));
+                            const matchingLink = Array.from(container.querySelectorAll('.repo-button[data-opens-modal]')).find(link => {
+                                let text = '';
+                                link.querySelectorAll('.button-char').forEach(span => text += span.dataset.original);
+                                return text === hashValue;
+                            });
+                            if (matchingLink) {
+                                matchingLink.dispatchEvent(new MouseEvent('click', { view: window, bubbles: true, cancelable: true }));
+                            }
+                        }
                     })
                     .catch(error => {
                         console.error('Error fetching arrangements:', error);
