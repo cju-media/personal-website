@@ -1,0 +1,32 @@
+---
+layout: base.njk
+title: Graphics
+photos:
+  - {set: avPics, i: 5, alt: "Conference hall with a wide LED wall behind the stage"}
+  - {set: avPics, i: 4, alt: "Ballroom with projected graphics and a show-control station"}
+  - {set: avPics, i: 16, alt: "Confidence monitors and graphics laptops at a ballroom event"}
+  - {set: avPics, i: 0, alt: "Projection screen in a cathedral sanctuary"}
+videos:
+  - {id: EdBaN3d8ed8, title: "Jitter Scene Transition Presentation", note: "Max Meetup LA"}
+  - {id: aDpGMGaH1Ok, title: "Random Noise Dithering in jit.gl.pix", note: "Max tutorial"}
+---
+<div class="content-page wide">
+  <h1>Graphics</h1>
+  <div class="content-wrapper">
+    <div>
+      <p class="lede">LED walls, projection, projection mapping and the slides, lower thirds and playback that run on them.</p>
+      <p>Cameron sets up and runs LED processors and installations, and does projection and projection mapping with Resolume and MadMapper. Worship and concert graphics run through ProPresenter. When the off-the-shelf tools stop short, he builds real-time visuals in Max/Jitter.</p>
+    </div>
+    <ul class="skill-tags">
+      <li>LED walls &amp; processors</li><li>Projection</li><li>Projection mapping</li><li>Resolume</li><li>MadMapper</li><li>ProPresenter</li><li>Jitter</li>
+    </ul>
+  </div>
+
+  <h2>On screen</h2>
+  {% include "partials/photos.njk" %}
+
+  <h2>Real-time visuals</h2>
+  <div class="video-grid">{% for v in videos %}{% include "partials/yt.njk" %}{% endfor %}</div>
+
+  <p class="see-also">See also: <a href="/video-art/highlights/">video art</a> · <a href="/tools/hald-clut/">Hald CLUT tool</a> · <a href="/av-engineering/lighting/">lighting</a></p>
+</div>

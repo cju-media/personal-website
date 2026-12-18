@@ -242,3 +242,46 @@ main{
 main > *{max-width:2000px;margin-left:auto;margin-right:auto;}
 main .bio-container{padding:0 40px 10px;}
 @media (max-width:768px){main .bio-container{padding:0 20px 10px;}}
+
+/* ---------- Skill pages (linked from each section title on the resume) ----------
+   Shared building blocks for /av-engineering/live-sound/, /lighting/, etc.
+   Live here rather than per page because several pages reuse them. */
+.content-page.wide{max-width:1100px;}
+.content-page .lede{font-size:20px;line-height:1.5;color:var(--ink);}
+.content-page .skill-tags{
+  list-style:none;padding:0;margin:0 0 28px;
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.content-page .skill-tags li{
+  margin:0;padding:4px 12px;border:1px solid var(--rule);
+  font-family:'Barlow Condensed', sans-serif;font-size:14px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+}
+/* Text left | media right on desktop, stacked under 768px (AGENTS.md §4). */
+.content-page .content-wrapper{display:flex;gap:32px;align-items:flex-start;margin:0 0 24px;}
+.content-page .content-wrapper > *{flex:1 1 0;min-width:0;}
+@media (max-width:767px){.content-page .content-wrapper{flex-direction:column;}}
+.content-page .media-grid{
+  display:grid;gap:12px;margin:0 0 24px;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+}
+.content-page .media-grid figure{margin:0;}
+.content-page .media-grid img,
+.content-page .media-grid video{
+  width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#bbb;
+}
+.content-page figcaption{
+  font-family:'Barlow Condensed', sans-serif;font-size:14px;
+  letter-spacing:.03em;color:var(--ink-faint);margin-top:6px;
+}
+.content-page .video-grid{
+  display:grid;gap:24px;margin:0 0 24px;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+}
+.content-page .video-grid figure{margin:0;}
+.content-page .video-embed{position:relative;aspect-ratio:16/9;background:#000;}
+.content-page .video-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.content-page .see-also{
+  margin-top:40px;padding-top:18px;border-top:1px solid var(--rule);
+  font-family:'Barlow Condensed', sans-serif;letter-spacing:.04em;
+}

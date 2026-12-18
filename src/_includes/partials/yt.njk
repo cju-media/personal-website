@@ -1,0 +1,5 @@
+{#- One lazy YouTube embed with a caption. Set `v` = {id, title, note} before including. -#}
+<figure>
+  <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{{ v.id }}" title="{{ v.title }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <figcaption><a href="https://www.youtube.com/watch?v={{ v.id }}" target="_blank" rel="noopener">{{ v.title }}</a>{% if v.note %} — {{ v.note }}{% endif %}</figcaption>
+</figure>

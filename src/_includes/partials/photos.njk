@@ -1,0 +1,13 @@
+{#- Photo/clip grid drawn from the homepage media pool (src/_data/media.json).
+    Set `photos` = [{set, i, alt}] before including; .mp4/.mov entries render as muted loops. -#}
+<div class="media-grid">
+{%- for p in photos %}{% set url = media[p.set][p.i] %}
+  <figure>
+  {%- if url.endsWith(".mp4") or url.endsWith(".mov") %}
+    <video src="{{ url }}" muted loop playsinline autoplay preload="metadata" aria-label="{{ p.alt }}"></video>
+  {%- else %}
+    <img src="{{ url }}" alt="{{ p.alt }}" loading="lazy">
+  {%- endif %}
+  </figure>
+{%- endfor %}
+</div>

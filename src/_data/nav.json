@@ -48,6 +48,10 @@
       {
         "label": "Sound Artist",
         "href": "/music/sound-artist/"
+      },
+      {
+        "label": "Production",
+        "href": "/music/production/"
       }
     ]
   },
@@ -102,6 +106,10 @@
       {
         "label": "externals",
         "href": "/max-programming/externals/"
+      },
+      {
+        "label": "ai",
+        "href": "/max-programming/ai/"
       }
     ]
   },
@@ -114,8 +122,24 @@
         "href": "/av-engineering/production/"
       },
       {
-        "label": "Media Highlights",
+        "label": "Live Streaming",
         "href": "/av-engineering/highlights/"
+      },
+      {
+        "label": "Live Sound",
+        "href": "/av-engineering/live-sound/"
+      },
+      {
+        "label": "Lighting",
+        "href": "/av-engineering/lighting/"
+      },
+      {
+        "label": "Graphics",
+        "href": "/av-engineering/graphics/"
+      },
+      {
+        "label": "Installation",
+        "href": "/av-engineering/installation/"
       },
       {
         "label": "AV Events",

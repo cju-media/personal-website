@@ -1,6 +1,11 @@
 ---
 layout: base.njk
 title: Programming
+videos:
+  - {id: PERrNw3NCPY, title: "Using Max to Control Blackmagic ATEM"}
+  - {id: UDWv4JB6DRA, title: "Loading YouTube Videos in Max using node.js", note: "Max Jitter tutorial"}
+  - {id: 2x3B5xqxctI, title: "Processing YouTube Videos in Max using jit.gl.web", note: "Max Jitter tutorial"}
+  - {id: m369CLOA5P8, title: "Stream Chat Highlight on OBS"}
 ---
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
@@ -40,6 +45,8 @@ title: Programming
         text-decoration: underline;
         color: #8c979a;
     }
+    #programming-page-content .content-page { padding: 10px 0 0; }
+
     .unlink {
         text-decoration: none;
     }
@@ -85,6 +92,12 @@ title: Programming
     <p id="message3"></p>
     <p id='message2'> </p>
     <p> Check out his <a class="link" href="https://github.com/cju-media" target="_blank">GitHub!</a> </p>
+
+    <!-- Tutorials from youtube.com/@cjxyz, linked from the resume's Programming/OS heading -->
+    <div class="content-page wide">
+        <h2>Tutorials &amp; demos</h2>
+        <div class="video-grid">{% for v in videos %}{% include "partials/yt.njk" %}{% endfor %}</div>
+    </div>
 
 </div>
 

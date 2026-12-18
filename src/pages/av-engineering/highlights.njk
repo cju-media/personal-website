@@ -1,10 +1,37 @@
 ---
 layout: base.njk
-title: Media Highlights
+title: Live Streaming
+photos:
+  - {set: avPics, i: 2, alt: "Streaming desk with an ATEM switcher, Stream Deck and laptops"}
+  - {set: avPics, i: 1, alt: "Dark booth with switcher multiview and stream monitor"}
+  - {set: avPics, i: 12, alt: "Hybrid meeting setup with laptops, console and switcher"}
+  - {set: avPics, i: 14, alt: "Production table with switcher and mixer facing the room"}
+videos:
+  - {id: Ee_vBSe7btQ, title: "ExplOratorio: At the End of All Things", note: "NEO Voice Festival 2026, Resonance Collective"}
+  - {id: d0NY6THnmcU, title: "Rumi's Wedding Night Celebration with Yuval Ron Ensemble", note: "Resonance Collective"}
+  - {id: yu4d7f4EoVQ, title: "\"Infinity in a Box\" with EMAEL and Meadowmaker", note: "Resonance Collective"}
+  - {id: Ug2OudKOPfg, title: "The Conference of the Birds in Concert", note: "Resonance Collective"}
+  - {id: xhChd0jGADU, title: "Advent 3: The Door of Joy", note: "Sunday service, First Congregational Church of LA"}
+  - {id: m369CLOA5P8, title: "Stream Chat Highlight on OBS", note: "how-to from Cameron's channel"}
 ---
-<div class="content-page">
-  <h1>Media Highlights</h1>
-  <h2>Live Streaming</h2>
-  <p>Here is a collection of individual live streams that I am very proud of. Switching, sound, lower thirds, Max, and Stream Deck programming were all done by me.</p>
-  <p class="stub-note">Note: the video reel embedded on the original page wasn't captured in this migration pass.</p>
+<div class="content-page wide">
+  <h1>Live Streaming &amp; Broadcast</h1>
+  <div class="content-wrapper">
+    <div>
+      <p class="lede">Sunday services at First Congregational Church of Los Angeles and most Resonance Collective concerts go out live with Cameron switching, mixing and running graphics.</p>
+      <p>The FCCLA system is built around Max: it handles macros and automation so that one operator can run PTZ cameras, switching, graphics and the stream mix. A Node.js bot posts service links into YouTube chat as the program unfolds. The same toolkit (ATEM switchers, OBS or vMix, PTZ cameras, NDI) travels to concert halls and conference ballrooms.</p>
+    </div>
+    <ul class="skill-tags">
+      <li>OBS</li><li>vMix</li><li>Blackmagic ATEM</li><li>PTZ programming</li><li>Camera operation</li><li>RTMP</li><li>NDI</li><li>SMPTE 2110</li>
+    </ul>
+  </div>
+
+  <h2>Streams</h2>
+  <div class="video-grid">{% for v in videos %}{% include "partials/yt.njk" %}{% endfor %}</div>
+  <p>More on the <a href="https://www.youtube.com/@resonancecollectivela/streams" target="_blank" rel="noopener">Resonance Collective</a> and <a href="https://www.youtube.com/@firstchurchla/streams" target="_blank" rel="noopener">First Church LA</a> channels.</p>
+
+  <h2>Behind the switcher</h2>
+  {% include "partials/photos.njk" %}
+
+  <p class="see-also">See also: <a href="/tools/stream-setup/">stream setup guide</a> · <a href="/max-programming/max/">Max production tools</a> · <a href="/av-engineering/live-sound/">live sound</a></p>
 </div>

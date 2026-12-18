@@ -1,0 +1,33 @@
+---
+layout: base.njk
+title: Music Production
+photos:
+  - {set: prodPics, i: 0, alt: "A dense arrangement in Logic Pro"}
+  - {set: soundPics, i: 0, alt: "Max patch for sample-based sound design"}
+  - {set: soundPics, i: 1, alt: "Max patch with signal meters and routing"}
+videos:
+  - {id: yPkY2KzNnx8, title: "Halo 3: ODST Opening Rescore"}
+  - {id: QnOQ1OiV9WQ, title: "if beethoven made botanica"}
+  - {id: iRDgeDVRci8, title: "\"deep\"", note: "Daisy Field and Make Noise 0-Coast set"}
+  - {id: HFuF8aCPmKI, title: "Glitch Delay VST", note: "a plugin Cameron built"}
+---
+<div class="content-page wide">
+  <h1>Music Production, Audio Engineering &amp; Sound Design</h1>
+  <div class="content-wrapper">
+    <div>
+      <p class="lede">Composer first, so the studio work is about the music: production, mixing, re-scoring and building the sounds themselves.</p>
+      <p>Cameron produces in Logic Pro and Ableton Live, edits in Pro Tools and Adobe Audition, and designs interactive sound in Max and RNBO. When he needs a tool that doesn't exist, he builds it as a plugin.</p>
+    </div>
+    <ul class="skill-tags">
+      <li>Logic Pro</li><li>Ableton Live</li><li>Pro Tools</li><li>Adobe Audition</li><li>Max / RNBO</li><li>Interactive sound</li>
+    </ul>
+  </div>
+
+  <h2>Listen</h2>
+  <div class="video-grid">{% for v in videos %}{% include "partials/yt.njk" %}{% endfor %}</div>
+
+  <h2>In the session</h2>
+  {% include "partials/photos.njk" %}
+
+  <p class="see-also">See also: <a href="/music/sound-artist/">sound artist (playable RNBO patch)</a> · <a href="/max-programming/vst/">VST plugins</a> · <a href="/music/media-scores/">media scores</a> · <a href="/av-engineering/podcasts/">podcast editing</a></p>
+</div>

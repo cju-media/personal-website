@@ -1,0 +1,36 @@
+---
+layout: base.njk
+title: Live Sound
+photos:
+  - {set: avPics, i: 10, alt: "Conference stage with a digital mixing console at front of house"}
+  - {set: avPics, i: 11, alt: "Front-of-house position with cameras and a digital console"}
+  - {set: avPics, i: 18, alt: "Allen & Heath SQ console at a banquet"}
+  - {set: avPics, i: 15, alt: "Mixing position in a chandeliered ballroom"}
+  - {set: avPics, i: 17, alt: "Console and laptops at the back of a theater"}
+  - {set: avPics, i: 3, alt: "Ballroom mix and stream position"}
+videos:
+  - {id: WQ61WEbT-7Q, title: "Cosmic Vibrations featuring Dwight Trible", note: "NEO Voice Festival 2025, Resonance Collective"}
+  - {id: myLlW3rzuz0, title: "Stabat Mater by Pergolesi", note: "voices and organ, Resonance Collective"}
+---
+<div class="content-page wide">
+  <h1>Live Sound</h1>
+  <div class="content-wrapper">
+    <div>
+      <p class="lede">From a single lectern mic to twenty-piece bands, Cameron mixes front of house, monitors, and the broadcast mix, often all at once.</p>
+      <p>He works across the major digital console families and audio-over-IP networks, and is Q-SYS Level 2 certified and has worked on hotel ballrooms, conference stages, cathedral services and experimental concerts.</p>
+    </div>
+    <ul class="skill-tags">
+      <li>Behringer M32 / X32</li><li>Behringer Wing</li><li>Allen &amp; Heath SQ</li><li>Yamaha DM</li>
+      <li>Dante</li><li>AES50</li><li>AES67</li><li>Q-SYS Level 2</li>
+    </ul>
+  </div>
+
+  <h2>At the console</h2>
+  {% include "partials/photos.njk" %}
+
+  <h2>Listen</h2>
+  <p>Live concert mixes streamed for the Resonance Collective:</p>
+  <div class="video-grid">{% for v in videos %}{% include "partials/yt.njk" %}{% endfor %}</div>
+
+  <p class="see-also">See also: <a href="/av-engineering/events/">every AV event</a> · <a href="/av-engineering/highlights/">live streaming</a> · <a href="/av-engineering/gear/">gear list</a></p>
+</div>
