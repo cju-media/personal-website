@@ -6,6 +6,10 @@ videos:
   - {id: UDWv4JB6DRA, title: "Loading YouTube Videos in Max using node.js", note: "Max Jitter tutorial"}
   - {id: 2x3B5xqxctI, title: "Processing YouTube Videos in Max using jit.gl.web", note: "Max Jitter tutorial"}
   - {id: m369CLOA5P8, title: "Stream Chat Highlight on OBS"}
+jaboVideos:
+  - {id: 6kpj9IUeBEw, title: "Can I Get All Fallout 4 Achievements In One Sitting?", note: "ItsJabo, with the Steam Achievement Tracker"}
+  - {id: UdHMfl-7i3U, title: "Can I Get All New Vegas Achievements In One Sitting?", note: "ItsJabo, with the Steam Achievement Tracker"}
+  - {id: LZRkSsVoOv0, title: "Skyrim But Every Kill Makes Me Faster…", note: "ItsJabo, with the speed tracker UI"}
 ---
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
@@ -110,12 +114,15 @@ videos:
     <p id="message3"></p>
     <p id='message2'> </p>
     <h2 class="jabo-heading">Built for Jabo</h2>
-    <p style="white-space:pre-wrap;">Cameron has built several stream tools for the streamer Jabo:</p>
+    <p style="white-space:pre-wrap;">Cameron has built several stream tools for the streamer <a class="link" href="https://www.youtube.com/@ItsJabo" target="_blank" rel="noopener">Jabo</a>, credited in the videos below:</p>
     <ul class="jabo-list">
-        <li><a class="link" href="https://github.com/cju-media/steam-achievement-tracker" target="_blank" rel="noopener">Steam Achievement Tracker</a>: a stream overlay app for macOS and Windows that reads a game's achievements from the Steam API and shows progress live on stream.</li>
-        <li><a class="link" href="https://github.com/cju-media/jabo-speed-tracker" target="_blank" rel="noopener">Jabo Speed Tracker</a>: a Max project built for Jabo's stream.</li>
+        <li><a class="link" href="https://github.com/cju-media/steam-achievement-tracker" target="_blank" rel="noopener">Steam Achievement Tracker</a>: a stream overlay app for macOS and Windows that reads a game's achievements from the Steam API and shows progress live on stream. Used for Jabo's all-achievement runs of Fallout 4 and Fallout: New Vegas.</li>
+        <li><a class="link" href="https://github.com/cju-media/jabo-speed-tracker" target="_blank" rel="noopener">Jabo Speed Tracker</a>: the on-screen UI tracker for "Skyrim But Every Kill Makes Me Faster," built in Max.</li>
         <li>Jabo Paintball: Arduino hardware and Max code for an interactive paintball project.</li>
     </ul>
+    <div class="content-page wide">
+        <div class="video-grid">{% for v in jaboVideos %}{% include "partials/yt.njk" %}{% endfor %}</div>
+    </div>
 
     <p> Check out his <a class="link" href="https://github.com/cju-media" target="_blank">GitHub!</a> </p>
 
