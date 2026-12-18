@@ -7,6 +7,10 @@ module.exports = function (eleventyConfig) {
   // page). Pin the output paths directly instead of relying on that stripping.
   eleventyConfig.addPassthroughCopy({ "src/css": "css" });
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+  // The resume PDF stays at resume/resume.pdf (where Canva exports are
+  // dropped) but is served from our own domain. It used to load over
+  // raw.githack.com, whose CDN kept serving a stale copy after updates.
+  eleventyConfig.addPassthroughCopy({ "resume/resume.pdf": "assets/resume.pdf" });
   // Cloudflare Pages reads _redirects from the output root.
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
 
