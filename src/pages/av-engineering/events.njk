@@ -20,6 +20,16 @@ title: AV Events
     <div id="loading-message">Loading events...</div>
     <div id="events-list" class="events-list"></div>
 
+    <!-- Event log: read live from the "AV Events" Google Sheet (the same sheet
+         whose Offset!E2 total the Audio/Video Engineering page shows), so new
+         rows show up here without a rebuild. -->
+    <section id="event-log" class="event-log" hidden>
+        <p class="log-intro"><strong id="log-total"></strong> events since 2017. Below is the detailed log, kept since January 2024: Sunday services and concerts at First Congregational Church of Los Angeles, events across USC's campuses, and freelance work.</p>
+        <div id="log-photos" class="log-photos"></div>
+        <div id="log-filters" class="log-filters" role="group" aria-label="Filter events"></div>
+        <ol id="log-list" class="log-list"></ol>
+    </section>
+
     <!-- Lightbox Modal -->
     <div id="lightbox-modal" class="lightbox">
         <span class="close-btn">&times;</span>
@@ -41,6 +51,38 @@ title: AV Events
         max-width: 1000px;
         margin: 0 auto;
         color: #333;
+    }
+
+    #av-events-page-wrapper .log-intro { font-size: 15px; line-height: 1.6; margin: 0 0 24px; }
+    #av-events-page-wrapper .log-photos {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px; margin: 0 0 28px;
+    }
+    #av-events-page-wrapper .log-photos figure { margin: 0; cursor: pointer; }
+    #av-events-page-wrapper .log-photos img {
+        width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; display: block;
+    }
+    #av-events-page-wrapper .log-photos figcaption { font-size: 11px; color: #666; margin-top: 4px; line-height: 1.3; }
+    #av-events-page-wrapper .log-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+    #av-events-page-wrapper .log-filters button {
+        font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid #999;
+        background: transparent; color: #333; border-radius: 16px; cursor: pointer;
+    }
+    #av-events-page-wrapper .log-filters button[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; }
+    #av-events-page-wrapper .log-list { list-style: none; padding: 0; margin: 0; }
+    #av-events-page-wrapper .log-item {
+        display: grid; grid-template-columns: 110px 1fr; gap: 4px 18px;
+        padding: 14px 0; border-top: 1px solid #ddd;
+    }
+    #av-events-page-wrapper .log-date { font-size: 13px; color: #666; }
+    #av-events-page-wrapper .log-title { font-weight: bold; }
+    #av-events-page-wrapper .log-venue { color: #666; font-weight: normal; }
+    #av-events-page-wrapper .log-desc { grid-column: 2; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+    #av-events-page-wrapper .log-links { grid-column: 2; font-size: 13px; display: flex; gap: 14px; }
+    #av-events-page-wrapper .log-links a { color: #333; }
+    @media (max-width: 600px) {
+        #av-events-page-wrapper .log-item { grid-template-columns: 1fr; }
+        #av-events-page-wrapper .log-desc, #av-events-page-wrapper .log-links { grid-column: 1; }
     }
 
     #av-events-page-wrapper #loading-message {
@@ -386,7 +428,7 @@ title: AV Events
         })
         .then(events => {
             if (!Array.isArray(events) || events.length === 0) {
-                loadingMsg.textContent = 'No events have been published yet.';
+                loadingMsg.style.display = 'none';
                 return;
             }
 
@@ -400,6 +442,139 @@ title: AV Events
             console.error(err);
             loadingMsg.textContent = 'Error loading events.';
             loadingMsg.style.color = 'red';
+        });
+
+    // --- EVENT LOG (Google Sheet) ---
+    const SHEET_ID = '1TCgJ_U-HAP4jFAjRWrBKs0_PfrIWj3oK3VnWBd1S0bs';
+    const TABS = [
+        { sheet: 'FCCLA', label: 'First Congregational Church of LA' },
+        { sheet: 'USC', label: 'USC' },
+        { sheet: 'Freelance', label: 'Freelance' }
+    ];
+    // Set photos were hosted on the old Squarespace site; copies live in
+    // src/assets/av-events/ so they survive it. Unknown images fall back to
+    // the URL in the sheet.
+    const LOCAL_PHOTOS = {
+        '3ba8f778-631f-4397-8ef3-22293e775ccc': 'IMG_2291',
+        'b2eed1d5-c15c-4e2d-9001-4a047b76e57e': 'IMG_2197',
+        '6896b182-d731-4893-8676-9a12495868bd': 'IMG_0660',
+        'e80c170b-d10f-46c3-ad35-d5675e720653': 'IMG_2297',
+        '2774845a-6afa-4420-87fb-695c65aa812f': 'IMG_0582',
+        'efd645ac-0561-4350-8ab7-1e47c11e2ece': 'IMG_4052'
+    };
+    const VENUE_FIXES = { 'Sancturary': 'Sanctuary' };
+
+    function parseCSV(text) {
+        const rows = []; let row = [], field = '', q = false;
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (q) {
+                if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+                else if (c === '"') q = false;
+                else field += c;
+            } else if (c === '"') q = true;
+            else if (c === ',') { row.push(field); field = ''; }
+            else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+            else if (c !== '\r') field += c;
+        }
+        if (field || row.length) { row.push(field); rows.push(row); }
+        return rows;
+    }
+
+    // Dates come as 05/26/2024, 5/9/24 or 01/19 (year implied by the rows around it)
+    function parseRows(rows, tab) {
+        const out = []; let lastYear = null;
+        rows.slice(1).forEach(r => {
+            const m = (r[0] || '').trim().match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
+            if (!m || !(r[1] || '').trim()) return;
+            let y = m[3] ? parseInt(m[3], 10) : lastYear;
+            if (y !== null && y < 100) y += 2000;
+            if (y === null) return;
+            lastYear = y;
+            const link = u => /^https?:\/\//.test((u || '').trim()) ? u.trim() : '';
+            let img = link(r[6]);
+            const id = Object.keys(LOCAL_PHOTOS).find(k => img.includes(k));
+            if (id) img = '/assets/av-events/' + LOCAL_PHOTOS[id] + '.jpg';
+            const venue = (r[2] || '').trim();
+            out.push({
+                date: new Date(y, parseInt(m[1], 10) - 1, parseInt(m[2], 10)),
+                client: r[1].trim(),
+                venue: VENUE_FIXES[venue] || venue,
+                eventLink: link(r[3]),
+                stream: link(r[4]),
+                desc: (r[5] || '').trim(),
+                img, tab
+            });
+        });
+        return out;
+    }
+
+    function renderLog(events, total) {
+        const section = wrapper.querySelector('#event-log');
+        const listEl = wrapper.querySelector('#log-list');
+        const filtersEl = wrapper.querySelector('#log-filters');
+        const photosEl = wrapper.querySelector('#log-photos');
+        wrapper.querySelector('#log-total').textContent = total ? total + '+' : 'Hundreds of';
+
+        events.filter(e => e.img).forEach(e => {
+            const fig = document.createElement('figure');
+            const img = document.createElement('img');
+            img.src = e.img; img.loading = 'lazy'; img.alt = 'Set for ' + e.client;
+            const cap = document.createElement('figcaption');
+            cap.textContent = e.client + (e.venue ? ', ' + e.venue : '');
+            fig.append(img, cap);
+            fig.addEventListener('click', () => openLightbox({ caption: cap.textContent }, e.img, e.client));
+            photosEl.appendChild(fig);
+        });
+
+        function draw(tab) {
+            listEl.innerHTML = '';
+            events.filter(e => !tab || e.tab === tab).forEach(e => {
+                const li = document.createElement('li'); li.className = 'log-item';
+                const d = document.createElement('div'); d.className = 'log-date';
+                d.textContent = e.date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+                const t = document.createElement('div'); t.className = 'log-title';
+                t.textContent = e.client;
+                if (e.venue) { const v = document.createElement('span'); v.className = 'log-venue'; v.textContent = ' · ' + e.venue; t.appendChild(v); }
+                li.append(d, t);
+                if (e.desc) { const p = document.createElement('div'); p.className = 'log-desc'; p.textContent = e.desc; li.appendChild(p); }
+                const links = [[e.stream, 'Watch'], [e.eventLink, 'Event page']].filter(l => l[0]);
+                if (links.length) {
+                    const ld = document.createElement('div'); ld.className = 'log-links';
+                    links.forEach(([href, text]) => { const a = document.createElement('a'); a.href = href; a.textContent = text; a.target = '_blank'; a.rel = 'noopener'; ld.appendChild(a); });
+                    li.appendChild(ld);
+                }
+                listEl.appendChild(li);
+            });
+        }
+
+        const tabs = [{ sheet: null, label: 'All' }].concat(TABS.filter(t => events.some(e => e.tab === t.sheet)));
+        tabs.forEach((t, i) => {
+            const b = document.createElement('button'); b.type = 'button';
+            const n = t.sheet ? events.filter(e => e.tab === t.sheet).length : events.length;
+            b.textContent = t.label + ' (' + n + ')';
+            b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+            b.addEventListener('click', () => {
+                filtersEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+                b.setAttribute('aria-pressed', 'true'); draw(t.sheet);
+            });
+            filtersEl.appendChild(b);
+        });
+        draw(null);
+        section.hidden = false;
+    }
+
+    const gviz = q => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&' + q;
+    Promise.all(TABS.map(t => fetch(gviz('sheet=' + encodeURIComponent(t.sheet)))
+            .then(r => r.ok ? r.text() : '')
+            .then(txt => parseRows(parseCSV(txt), t.sheet))
+            .catch(() => [])))
+        .then(parts => {
+            const events = [].concat(...parts).sort((a, b) => b.date - a.date);
+            if (!events.length) return;
+            return fetch(gviz('sheet=Offset&range=E2')).then(r => r.ok ? r.text() : '')
+                .catch(() => '')
+                .then(t => renderLog(events, (t || '').replace(/"/g, '').trim()));
         });
 
     // --- LIGHTBOX ---

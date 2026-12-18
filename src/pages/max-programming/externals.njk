@@ -1,8 +1,62 @@
 ---
 layout: base.njk
 title: Externals
+externals:
+  - name: jit.rtmp
+    repo: jit.rtmp
+    objects: "jit.rtmp.send~ · jit.rtmp.receive~ · jit.rtmp.server"
+    lang: C++ (Min-API, FFmpeg)
+    text: "Native RTMP in Max. Publish Jitter video and MSP audio straight from a patch to YouTube, Twitch or any RTMP server; receive an incoming stream as a matrix and audio; or run a full RTMP media server inside a patch that serves one publish out to any number of players."
+  - name: jit.airplay
+    repo: jit.airplay
+    objects: "jit.airplay.receive~ · jit.airplay.send~"
+    lang: C++
+    text: "AirPlay screen mirroring in both directions. Receive an iPhone, iPad or Mac as a Jitter matrix with multichannel audio (several instances can run at once, each its own AirPlay target), or send a matrix or GL texture with audio to an AirPlay receiver such as an Apple TV."
+  - name: jit.decklink
+    repo: jit.decklink
+    objects: "jit.decklink.send~"
+    lang: C
+    text: "Output Jitter video and multichannel MSP audio to Blackmagic DeckLink and UltraStudio devices. Scans for connected devices (each port of a multi-port card is its own entry) and supports the device's display modes, from NTSC to 4K."
+  - name: jit.windowcapture
+    repo: jit.windowcapture
+    objects: "jit.windowcapture · jit.gl.windowcapture"
+    lang: C++ (ScreenCaptureKit)
+    text: "Capture a single macOS window into Jitter, either as a matrix or, for all-GPU chains, as a zero-copy GL texture."
+abstractions:
+  - name: mc.yafr and mc.yafr2
+    repo: mc.yafr-and-mc.yafr2
+    text: "Multichannel versions of Max's yafr reverbs, which never got MC variants when Max 8 arrived."
+  - name: jit.gl.lut
+    repo: jit.gl.lut
+    text: "Apply Hald CLUT color grades to GL video through jit.gl.slab, with a script that converts .cube LUTs to Hald CLUTs."
+  - name: clickprevent
+    repo: clickprevent
+    text: "Fades in at the start and out at the end of each loop of groove~ (or any signal-driven playback) so sample loops don't click."
+  - name: crossover
+    repo: crossover
+    text: "Crossfade between two audio inputs."
+  - name: noisegate
+    repo: noisegate
+    text: "A simple noise gate."
 ---
-<div class="content-page">
+<div id="externals-page-wrapper" class="content-page wide">
+  <style>#externals-page-wrapper h2.ext-name, #externals-page-wrapper .skill-tags code { text-transform: none; letter-spacing: .02em; }</style>
   <h1>Externals</h1>
-  <p class="stub-note">This page exists in the site's navigation but was empty on the previous site too — nothing was published here yet.</p>
+  <p class="lede">Compiled Max objects Cameron has written in C and C++ to get video in and out of Max: streaming, AirPlay, Blackmagic hardware and window capture. Each builds into a Max package; source is on GitHub.</p>
+
+  {% for x in externals %}
+  <h2 class="ext-name"><a class="link" href="https://github.com/cju-media/{{ x.repo }}" target="_blank" rel="noopener">{{ x.name }}</a></h2>
+  <ul class="skill-tags">{% for o in x.objects.split(" · ") %}<li><code>{{ o }}</code></li>{% endfor %}<li>{{ x.lang }}</li></ul>
+  <p>{{ x.text }}</p>
+  {% endfor %}
+
+  <h2>Abstractions</h2>
+  <p>Smaller tools built as Max abstractions rather than compiled objects.</p>
+  <ul>
+    {% for a in abstractions %}
+    <li><a class="link" href="https://github.com/cju-media/{{ a.repo }}" target="_blank" rel="noopener">{{ a.name }}</a>: {{ a.text }}</li>
+    {% endfor %}
+  </ul>
+
+  <p class="see-also">More Max work is on the <a class="link" href="/max-programming/max/">Max patches</a> page.</p>
 </div>
