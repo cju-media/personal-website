@@ -310,6 +310,10 @@ title: Video Art Highlights
       border-radius: 0 0 10px 0;
     }
 
+    /* Videos are flex items: without min-width:0 they keep their intrinsic
+       width and push the page sideways instead of shrinking to 50%. */
+    #video-art-highlights-page-wrapper video { min-width: 0; max-width: 50%; flex: 0 0 50%; }
+
     /* New CSS for scaling to 16:9 aspect ratio */
     video {
       object-fit: cover;

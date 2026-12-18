@@ -45,7 +45,25 @@ videos:
         text-decoration: underline;
         color: #8c979a;
     }
+    #programming-page-content {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 40px 60px;
+    }
+    @media (max-width: 768px) {
+        #programming-page-content { padding: 0 20px 40px; }
+    }
     #programming-page-content .content-page { padding: 10px 0 0; }
+    #programming-page-content h2.jabo-heading {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-weight: 500;
+        font-size: 20px;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--accent-content);
+        margin: 36px 0 10px;
+    }
+    #programming-page-content .jabo-list li { margin: 0 0 10px; }
 
     .unlink {
         text-decoration: none;
@@ -91,6 +109,14 @@ videos:
 
     <p id="message3"></p>
     <p id='message2'> </p>
+    <h2 class="jabo-heading">Built for Jabo</h2>
+    <p style="white-space:pre-wrap;">Cameron has built several stream tools for the streamer Jabo:</p>
+    <ul class="jabo-list">
+        <li><a class="link" href="https://github.com/cju-media/steam-achievement-tracker" target="_blank" rel="noopener">Steam Achievement Tracker</a>: a stream overlay app for macOS and Windows that reads a game's achievements from the Steam API and shows progress live on stream.</li>
+        <li><a class="link" href="https://github.com/cju-media/jabo-speed-tracker" target="_blank" rel="noopener">Jabo Speed Tracker</a>: a Max project built for Jabo's stream.</li>
+        <li>Jabo Paintball: Arduino hardware and Max code for an interactive paintball project.</li>
+    </ul>
+
     <p> Check out his <a class="link" href="https://github.com/cju-media" target="_blank">GitHub!</a> </p>
 
     <!-- Tutorials from youtube.com/@cjxyz, linked from the resume's Programming/OS heading -->
