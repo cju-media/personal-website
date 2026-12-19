@@ -1,0 +1,76 @@
+---
+layout: base.njk
+title: FCCLA Systems
+---
+<div id="fccla-page-wrapper" class="content-page wide">
+  <style>
+    #fccla-page-wrapper .flow {
+      list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 14px;
+      counter-reset: step;
+    }
+    @media (min-width: 900px) {
+      #fccla-page-wrapper .flow { grid-template-columns: repeat(5, 1fr); gap: 20px; }
+    }
+    #fccla-page-wrapper .flow li {
+      counter-increment: step; margin: 0; padding: 14px 0 0; border-top: 2px solid var(--accent-content);
+    }
+    #fccla-page-wrapper .flow strong { display: block; margin-bottom: 4px; }
+    #fccla-page-wrapper .flow strong::before { content: counter(step) ". "; }
+    #fccla-page-wrapper .chapters { list-style: none; padding: 0; margin: 0; }
+    #fccla-page-wrapper .chapters li { display: flex; gap: 16px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+    #fccla-page-wrapper .chapters span { font-family: 'Barlow Condensed', sans-serif; color: var(--accent-content); min-width: 48px; }
+    #fccla-page-wrapper .content-wrapper figure { margin: 0; }
+    #fccla-page-wrapper .content-wrapper img { width: 100%; height: auto; display: block; }
+  </style>
+
+  <h1>First Congregational Church of LA</h1>
+  <p class="lede">Cameron joined the church's audio/video ministry in 2021. Alongside running the services, he built the software behind them: more than 40 automated workflows that prepare each Sunday's stream, keep the crew informed, fill the screens around campus, and speak up when something breaks.</p>
+  <ul class="skill-tags">
+    <li>Python</li><li>Node.js</li><li>GitHub Actions</li><li>OSC</li><li>YouTube API</li><li>Google Drive &amp; Sheets</li><li>Gemini</li><li>ProPresenter</li><li>Illustrator scripting</li><li>Raspberry Pi</li><li>Max</li>
+  </ul>
+
+  <h2>From a PDF to a Sunday stream</h2>
+  <p>Each week starts with one file, the Order of Worship. Uploading it sets the rest in motion.</p>
+  <ol class="flow">
+    <li><strong>Read</strong>The PDF is parsed into titles, composers, performers, hymns and readings.</li>
+    <li><strong>Design</strong>Illustrator builds the title graphics in three colors. Cameron gets a text and picks one from his phone.</li>
+    <li><strong>Slides</strong>ProPresenter gets its hymn lyrics, preludes and musical gifts, matched to that week's service.</li>
+    <li><strong>Stream</strong>The YouTube broadcast is created with its title, thumbnail, description and playlist.</li>
+    <li><strong>Archive</strong>The sermon recording is filed and uploaded to YouTube on Monday morning.</li>
+  </ol>
+
+  <h2>Chapters, marked live</h2>
+  <div class="content-wrapper">
+    <div>
+      <p>During the service, a cue from the control desk timestamps each section as it happens. A small Node.js server lines the cue up with the stream, allowing for broadcast delay, and shows the operator what comes next.</p>
+      <p>When the stream ends, the finished chapters go into the YouTube description, so anyone can jump straight to a hymn or the sermon.</p>
+    </div>
+    <ul class="chapters" aria-label="Chapters from the December 13, 2026 service">
+      <li><span>41:51</span>Welcome</li>
+      <li><span>45:21</span>Hymn of Gathering: Come Celebrate</li>
+      <li><span>48:39</span>Prayers of Awareness</li>
+      <li><span>49:42</span>Introit: Ding Dong Merrily on High!</li>
+    </ul>
+  </div>
+
+  <h2>Screens around campus</h2>
+  <div class="content-wrapper">
+    <div>
+      <p>Lobby and hallway screens run on Raspberry Pis fed by <a href="https://github.com/cju-media/content-display" target="_blank" rel="noopener">Content Display</a>, a playback system Cameron built in Max. Cards for upcoming events, the newsletter, the next service and the weather are generated automatically, and event flyers come down once the date has passed.</p>
+      <p>Each Pi also checks that its picture is really moving, not just that the player is running, and restarts itself if it freezes.</p>
+    </div>
+    <figure>
+      <img src="/assets/fccla/upcoming-events-card.jpg" width="1400" height="788" loading="lazy" alt="Upcoming Events card in the church's red and cream, listing a sound bath and three Christmas Eve services">
+      <figcaption>An events card generated for the screens, December 2026</figcaption>
+    </figure>
+  </div>
+
+  <h2>Keeping the crew in step</h2>
+  <p>One shared schedule drives a crew web page, personal weekly schedules by email, and texts for shift reminders, changes and cancellations. Notes from the church calendar are matched to the right events automatically.</p>
+  <p>A weekly scan also looks for public events near the church that could interfere with wireless microphones, so frequencies can be coordinated ahead of time.</p>
+
+  <h2>Knowing before Sunday</h2>
+  <p>The servers behind the stream and screens are checked every ten minutes, and a second monitor watches the first. Failures that need a person send an email or a text, and a live dashboard shows how every workflow connects and when it last ran.</p>
+
+  <p class="see-also">See also: <a href="/av-engineering/highlights/">the newest Sunday service</a> · <a href="/max-programming/max/">the Max camera controller</a> · <a href="/av-engineering/installation/">installation</a> · <a href="/max-programming/programming/">programming</a></p>
+</div>
