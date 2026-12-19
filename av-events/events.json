@@ -1,1 +1,101 @@
-[]
+[
+  {
+    "id": "2026-12-14-rumi-s-wedding-night-celebration",
+    "title": "Rumi's Wedding Night Celebration",
+    "date": "2026-12-14",
+    "description": "Live stream of an evening of devotional music, whirling and poetry with the Yuval Ron Ensemble.",
+    "photos": [],
+    "location": "Resonance Collective",
+    "video": "d0NY6THnmcU"
+  },
+  {
+    "id": "2026-08-01-exploratorio-at-the-end-of-all-things",
+    "title": "ExplOratorio: At the End of All Things",
+    "date": "2026-08-01",
+    "description": "Live stream of the festival's annual premiere, a major new work written and performed by N.E.O. composers and singers.",
+    "photos": [],
+    "location": "N.E.O. Voice Festival, Resonance Collective",
+    "video": "Ee_vBSe7btQ"
+  },
+  {
+    "id": "2024-05-08-usc-marshall-phd-commencement",
+    "title": "USC Marshall PhD Commencement",
+    "date": "2024-05-08",
+    "description": "Two-camera stream with house sound, a lighting truss, TVs and signal distribution.",
+    "photos": [
+      {
+        "src": "images/2024-05-08-usc-marshall-phd-commencement/photo-01.jpg",
+        "caption": "Control position behind pipe and drape, with the lighting truss beside it"
+      }
+    ],
+    "location": "Vineyard, USC",
+    "link": "https://www.youtube.com/watch?v=aYKn0psEzUI"
+  },
+  {
+    "id": "2024-05-04-may-the-fourth-concert",
+    "title": "May the Fourth Concert",
+    "date": "2024-05-04",
+    "description": "Projection mapping onto the chancel wall around the stained glass, live visuals, and a five-camera recording.",
+    "photos": [
+      {
+        "src": "images/2024-05-04-may-the-fourth-concert/photo-01.jpg",
+        "caption": "Organist at the console under mapped projections",
+        "focus": "50% 22%"
+      }
+    ],
+    "location": "First Congregational Church of LA"
+  },
+  {
+    "id": "2024-04-06-cmala-stage-performance",
+    "title": "CMALA Stage Performance",
+    "date": "2024-04-06",
+    "description": "A musical stage performance streamed to Zoom with four cameras and its own broadcast mix, with a separate feed to the house projector.",
+    "photos": [
+      {
+        "src": "images/2024-04-06-cmala-stage-performance/photo-01.jpg",
+        "caption": "Stage, screen and uplighting in the sanctuary"
+      }
+    ],
+    "location": "First Congregational Church of LA"
+  },
+  {
+    "id": "2024-02-18-resonance-collective-in-shatto-chapel",
+    "title": "Resonance Collective in Shatto Chapel",
+    "date": "2024-02-18",
+    "description": "Two PTZ cameras and a Blackmagic switcher, driven by a game-controller camera app Cameron built.",
+    "photos": [
+      {
+        "src": "images/2024-02-18-resonance-collective-in-shatto-chapel/photo-01.jpg",
+        "caption": "Dark booth with the controller app and the switcher multiview"
+      }
+    ],
+    "location": "First Congregational Church of LA"
+  },
+  {
+    "id": "2024-02-07-usc-department-of-anesthesiology",
+    "title": "USC Department of Anesthesiology",
+    "date": "2024-02-07",
+    "description": "Two-camera live stream with PTZ control, two ATEM switchers and the projector feed.",
+    "photos": [
+      {
+        "src": "images/2024-02-07-usc-department-of-anesthesiology/photo-01.jpg",
+        "caption": "Streaming desk at the side of the lecture hall"
+      }
+    ],
+    "location": "Hoffman Hall, USC Keck",
+    "quote": "Cameron and Andy did an incredible job yesterday. It was another great event!"
+  },
+  {
+    "id": "2023-01-27-angelworld",
+    "title": "AngelWorld",
+    "date": "2023-01-27",
+    "description": "Three-camera live stream linking multiple locations, with a DJ, three mics and a projector.",
+    "photos": [
+      {
+        "src": "images/2023-01-27-angelworld/photo-01.jpg",
+        "caption": "Compact switcher and mixer rig with the multiview on a tablet"
+      }
+    ],
+    "location": "Downtown LA"
+  }
+]

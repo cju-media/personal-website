@@ -39,8 +39,10 @@
 /max/abstractions   /max-programming/externals/   301
 
 /av-engineering             /av-engineering/               301
-/av-events                  /av-engineering/events/        301
-/audiovideo-events          /av-engineering/events/        301
+/av-events                  /av-engineering/production/#selected-events  301
+/av-engineering/events      /av-engineering/production/#selected-events  301
+/av-engineering/events/     /av-engineering/production/#selected-events  301
+/audiovideo-events          /av-engineering/production/#selected-events  301
 /media/avengineering        /av-engineering/production/    301
 /highlights/media           /av-engineering/highlights/    301
 /media/live-streaming       /av-engineering/highlights/    301

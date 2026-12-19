@@ -1,11 +1,11 @@
 # AV Events
 
-This directory contains the code for the "AV Events" page — a running log of
-events with a description and photos for each, uploadable from a phone.
+This directory holds the **Selected Events** shown on
+`/av-engineering/production/`: standout events only, each with a description
+and photos, uploadable from a phone. Recurring work (Sunday services) is
+covered by one sentence on that page instead.
 
-The public gallery is at **`/av-engineering/events/`**, built from
-`src/pages/av-engineering/events.njk`. `/av-events` and `/audiovideo-events`
-301 to it for old links.
+There used to be a separate AV Events page; its old URLs 301 to the section.
 
 ## Architecture
 
@@ -32,15 +32,15 @@ The public gallery is at **`/av-engineering/events/`**, built from
    - The workflow commits and pushes the result back to `main`.
 
 3. **Publishing:**
-   - `src/pages/av-engineering/events.njk` is the live page — scoped styles, a
-     glitch title matching the rest of the site, and JS that fetches
-     `events.json` and renders each event as a card with its description and a
-     photo grid (click to open a lightbox).
-   - It fetches `events.json` over raw.githack at page load rather than baking
-     it in at build time, so **new events appear without rebuilding the site**.
-     The pipeline's commit is enough; no deploy is needed.
-   - `av-events.html` is the pre-rebuild fragment this was ported from, kept
-     for reference.
+   - `src/_data/selectedEvents.js` reads `events.json` at build time and
+     `src/pages/av-engineering/production.njk` renders it. Photos are copied
+     to `/assets/av-events/images/`.
+   - When an upload changes `events.json`, the workflow calls the Cloudflare
+     deploy itself (a push made by a workflow does not trigger one).
+   - To remove or edit an event, edit `events.json`. Optional fields the form
+     doesn't set: `video` (YouTube id, shown instead of the cover photo),
+     `link` (adds a "Watch" link) and `quote`. A photo can set `focus`
+     (e.g. `"50% 22%"`) to choose which part the cover crop keeps.
 
 ```
 Phone (dashboard/index.html)
@@ -52,7 +52,7 @@ uploads_queue/<timestamp>/{meta.json, photos/*}
 process_events_queue.py  →  images/<slug>/*, events.json
    │  git commit + push
    ▼
-events.njk fetches events.json  →  /av-engineering/events/
+site build + deploy  →  /av-engineering/production/#selected-events
 ```
 
 ## Files
@@ -62,8 +62,7 @@ events.njk fetches events.json  →  /av-engineering/events/
 - `events.json` — the published manifest (generated).
 - `images/` — the published photos, one subfolder per event (generated).
 - `uploads_queue/` — in-flight submissions (generated/consumed; normally empty).
-- `av-events.html` — the pre-rebuild fragment (superseded by
-  `src/pages/av-engineering/events.njk`).
+- `av-events.html` — the pre-rebuild gallery fragment, no longer used.
 
 ## One-time setup
 

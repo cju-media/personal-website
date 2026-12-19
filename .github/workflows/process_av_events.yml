@@ -19,6 +19,8 @@ concurrency:
 jobs:
   process-queue:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,6 +34,7 @@ jobs:
         run: python3 av-events/process_events_queue.py
 
       - name: Commit and push changes
+        id: commit
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -42,6 +45,18 @@ jobs:
             git add av-events/uploads_queue/
           fi
           git add av-events/images/ av-events/events.json
+          # Only a changed events.json means there is something new to publish.
+          if ! git diff --staged --quiet -- av-events/events.json; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
           git diff --staged --quiet || git commit -m "Process AV events upload queue"
           git pull --rebase origin ${{ github.ref_name }}
           git push origin HEAD:${{ github.ref_name }}
+
+  # The events are built into /av-engineering/production/, and a push made with
+  # GITHUB_TOKEN does not trigger cloudflare_deploy.yml, so call it directly.
+  deploy:
+    needs: process-queue
+    if: needs.process-queue.outputs.published == 'true'
+    uses: ./.github/workflows/cloudflare_deploy.yml
+    secrets: inherit

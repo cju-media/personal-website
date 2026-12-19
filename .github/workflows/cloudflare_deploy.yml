@@ -31,8 +31,13 @@ jobs:
       contents: read
 
     steps:
+      # Always build the tip of main. When another workflow calls this one, the
+      # default is the commit that started that workflow, which is older than
+      # the commit it just pushed, so its changes would be left out.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       # Reads .nvmrc so CI and local stay on one version. That file must
       # stay at 22 or higher -- wrangler refuses to run below Node 22.

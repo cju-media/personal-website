@@ -183,7 +183,7 @@
             <button class="btn" style="font-size: 14px; padding: 9px;" onclick="savePAT()">Save</button>
         </div>
     </div>
-    <p class="subtitle">Add a new event &mdash; it'll appear on /av-events after processing (usually within a minute).</p>
+    <p class="subtitle">Add a standout event &mdash; it'll appear under Selected Events on the Audio/Video Engineering page a few minutes after you submit.</p>
 
     <form id="event-form">
         <div class="form-row">
@@ -222,7 +222,7 @@
     <div id="status"></div>
 
     <div class="link-row">
-        <a href="https://raw.githack.com/cju-media/personal-website/main/av-events/av-events.html" target="_blank" rel="noopener noreferrer">Preview live page &#8594;</a>
+        <a href="https://cju.media/av-engineering/production/#selected-events" target="_blank" rel="noopener noreferrer">Preview live page &#8594;</a>
     </div>
 </div>
 
@@ -446,7 +446,7 @@
                 pat
             );
 
-            setStatus('Event submitted! It will appear on /av-events shortly.', 'success');
+            setStatus('Event submitted! It will appear under Selected Events in a few minutes.', 'success');
             form.reset();
             dateInput.value = new Date().toISOString().slice(0, 10);
             selectedPhotos.forEach(p => URL.revokeObjectURL(p.previewUrl));

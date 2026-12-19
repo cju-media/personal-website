@@ -2,78 +2,51 @@
 layout: base.njk
 title: Audio/Video Engineering
 ---
-<div id="av-production-page-wrapper" class="content-page">
-<style>
-        #av-production-page-wrapper .link {
-			text-decoration: underline;
-      color: #8c979a;/* add underline */
-		}
-    </style>
-    <!-- script type="text/javascript" src="https://apis.google.com/js/api.js"></script -->
-    <p id="resultText">With <span id="cellValuePlaceholder">hundreds of</span>
-        events and counting since 2017, Cameron has <span id="yearsPassedPlaceholder"></span> years of experience in live
-        sound, live video, live streaming and live event production. From twenty-piece bands to multi-stream video
-        installations, Cameron has done it all and everything inbetween.
-    </p>
+<div id="av-production-page-wrapper" class="content-page wide">
+  <style>
+    #av-production-page-wrapper .event-grid {
+      display: grid; gap: 40px 28px; margin: 0 0 24px;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    }
+    #av-production-page-wrapper .event-cover {
+      width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #bbb;
+    }
+    #av-production-page-wrapper .event-more { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    #av-production-page-wrapper .event-more a { border: 0; }
+    #av-production-page-wrapper .event-more img { width: 72px; height: 54px; object-fit: cover; }
+    #av-production-page-wrapper .event h3 { margin: 14px 0 2px; }
+    #av-production-page-wrapper .event p { margin: 0 0 8px; }
+    #av-production-page-wrapper .event .event-meta {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 15px; letter-spacing: .04em; color: #666;
+    }
+    #av-production-page-wrapper .event blockquote {
+      margin: 10px 0 0; padding-left: 14px; border-left: 2px solid var(--accent-content); font-style: italic;
+    }
+  </style>
 
-    <br>
+  <h1>Audio/Video Engineering</h1>
+  <p class="lede">With hundreds of events and counting since 2017, Cameron has years of experience in live sound, live video, live streaming and live event production. From twenty-piece bands to multi-stream video installations, Cameron has done it all and everything in between.</p>
+  <p>That includes running Sunday services at First Congregational Church of Los Angeles. The newest one is always on the <a href="/av-engineering/highlights/">live streaming</a> page.</p>
 
-    <p> Check out all his recent events <a class="link"
-            href="/av-engineering/events/">here.</a></p>
+  <h2 id="selected-events">Selected events</h2>
+  <div class="event-grid">
+    {% for e in selectedEvents %}
+    <article class="event">
+      {% if e.video %}
+      <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{{ e.video }}" title="{{ e.title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>
+      {% elif e.photos.length %}
+      <img class="event-cover" src="/assets/av-events/{{ e.photos[0].src }}" alt="{{ e.photos[0].caption or e.title }}" loading="lazy"{% if e.photos[0].focus %} style="object-position:{{ e.photos[0].focus }}"{% endif %}>
+      {% endif %}
+      {% if e.photos.length > 1 %}
+      <div class="event-more">{% for p in e.photos %}{% if not loop.first or e.video %}<a href="/assets/av-events/{{ p.src }}" target="_blank" rel="noopener"><img src="/assets/av-events/{{ p.src }}" alt="{{ p.caption or (e.title + ', photo ' + loop.index) }}" loading="lazy"></a>{% endif %}{% endfor %}</div>
+      {% endif %}
+      <h3>{{ e.title }}</h3>
+      <p class="event-meta">{% if e.location %}{{ e.location }} · {% endif %}{{ e.date | string | truncate(4, true, "") }}</p>
+      <p>{{ e.description }}{% if e.link %} <a href="{{ e.link }}" target="_blank" rel="noopener">Watch</a>{% endif %}</p>
+      {% if e.quote %}<blockquote>“{{ e.quote }}”</blockquote>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
 
-    <script>
-        function fetchCellValue() {
-            const sheetId = '1TCgJ_U-HAP4jFAjRWrBKs0_PfrIWj3oK3VnWBd1S0bs';
-            const sheetName = 'Offset';
-            const range = 'E2';
-            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${sheetName}&range=${range}`;
-
-            fetch(url)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.text();
-                })
-                .then(text => {
-                    // The response text from gviz/tq csv export is usually quoted, e.g., "231"
-                    // We need to strip the quotes.
-                    let cellValue = text.trim();
-                    if (cellValue.startsWith('"') && cellValue.endsWith('"')) {
-                        cellValue = cellValue.slice(1, -1);
-                    }
-                    // Also strictly speaking CSV might have newlines if the cell has newlines, 
-                    // or if multiple rows are returned (though we asked for one cell).
-                    // Just take the first line if multiple.
-                    cellValue = cellValue.split('\n')[0]; 
-                    
-                    if (cellValue) {
-                        document.getElementById('cellValuePlaceholder').innerText = cellValue;
-                    } else {
-                        console.error('No data found or empty value.');
-                        document.getElementById('cellValuePlaceholder').innerText = 'N/A';
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching data:', error);
-                    document.getElementById('cellValuePlaceholder').innerText = 'Error';
-                });
-        }
-
-        function calculateYearsPassed() {
-            const currentYear = new Date().getFullYear();
-            const baseYear = 2017;
-            const yearsPassed = currentYear - baseYear;
-            return yearsPassed;
-        }
-
-        function updateYearsPassed() {
-            const yearsPassed = calculateYearsPassed();
-            document.getElementById('yearsPassedPlaceholder').innerText = yearsPassed;
-        }
-
-        // Initial update on page load
-        updateYearsPassed();
-        fetchCellValue();
-    </script>
+  <p class="see-also">See also: <a href="/av-engineering/live-sound/">live sound</a> · <a href="/av-engineering/lighting/">lighting</a> · <a href="/av-engineering/graphics/">graphics</a> · <a href="/av-engineering/installation/">installation</a></p>
 </div>
