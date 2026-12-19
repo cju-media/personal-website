@@ -1,13 +1,22 @@
 ---
 layout: base.njk
 title: New Music Ensemble
+videos:
+  - {id: "_m6xpEWvcyw", title: "New Music Ensemble, April 12, 2022", note: "Julius Eastman and Terry Riley’s In C"}
+  - {id: "gByNr2uLWNI", title: "New Music Ensemble, March 3, 2022", note: "new works by five composers"}
+  - {id: "K8SWqJNSJpY", title: "New Music Ensemble, November 19, 2021", note: "Alvin Lucier and student composers"}
+  - {id: "8FZgXYH0v7k", title: "Coming Together", note: "Frederic Rzewski, October 2021, with vocal processing and lighting by Cameron"}
+  - {id: "_Ib0cLGzYTE", title: "Declaration", note: "Carolyn Chen, October 2021"}
+  - {id: "QptSj_9kp68", title: "EZmusic #1 and Satyagraha Finale", note: "David Saldaña; Philip Glass arr. Cameron Johnston, October 2021"}
+  - {id: "N82GAiO79SI", title: "echoes", note: "virtual concert, spring 2021"}
+  - {id: "3xAwcwF04to", title: "landscapes", note: "virtual concert, spring 2021"}
 ---
-<div class="content-page">
+<div class="content-page wide">
   <h1>New Music Ensemble</h1>
   <p>I was assigned to my role as director of New Music Ensemble in the Fall of 2020. My goal as director is threefold: teach the canon of contemporary and experimental classical music of the 20th century, champion the work of living composers of the 21st century, and perform the work of the members of the ensemble and the composers of the department.</p>
   <p>I began my tenure during the COVID-19 pandemic and had to think out-of-the-box to engage the ensemble virtually. I was so proud to lead one of the few ensembles in the department that continued to perform during the pandemic. During the first virtual semester we had three performances, more than any other group. One of the performances was a memorial concert for New Music Ensemble's previous director, Alan Shockley. I played a huge role in organizing and facilitating the concert, working with other departments and performers outside of the ensemble.</p>
   <p>I continued this energy post-pandemic. I opted to have two performances in our first semester back in person when I was only expected to have one. These concerts were multi-media events that featured electronics, projections, and staged lighting.</p>
   <p>Through my work during the pandemic, I have accepted that the visual component of concerts is very important to the overall impact of the show. I often add elements of visuals and staging, making the ensemble interact with the music in interesting ways that go beyond just sitting down and playing. I have an open approach to performing the “classics” of the genre — taking new twists on popular works, making our concert experience stand out next to other performances.</p>
   <p>Check out a playlist of New Music Ensemble's most recent performances below!</p>
-  <p class="stub-note">Note: the performance playlist embedded on the original page wasn't captured in this migration pass.</p>
+  <div class="video-grid">{% for v in videos %}{% include "partials/yt.njk" %}{% endfor %}</div>
 </div>

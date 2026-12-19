@@ -14,9 +14,14 @@
 /arrangements       /music/arrangements/          301
 /originals          /music/originals/             301
 /media-scores       /music/media-scores/          301
+/filmmedia-scores   /music/media-scores/          301
+/albums             /music/albums/                301
+/listen             /music/albums/                301
+/highlights/music   /music/                       301
 
 /videoart2          /video-art/                   301
 /videoart           /video-art/highlights/        301
+/highlights/videoart  /video-art/highlights/      301
 
 /conductor          /conductor/                   301
 /director/new-music-ensemble  /conductor/new-music-ensemble/  301
@@ -29,12 +34,16 @@
 /vst                /max-programming/vst/         301
 /webdev             /max-programming/webdev/      301
 /externals          /max-programming/externals/   301
+/highlights/max     /max-programming/max/         301
+/max/patches        /max-programming/max/         301
+/max/abstractions   /max-programming/externals/   301
 
 /av-engineering             /av-engineering/               301
 /av-events                  /av-engineering/events/        301
 /audiovideo-events          /av-engineering/events/        301
 /media/avengineering        /av-engineering/production/    301
 /highlights/media           /av-engineering/highlights/    301
+/media/live-streaming       /av-engineering/highlights/    301
 /media/podcasts             /av-engineering/podcasts/      301
 /media/video-editing        /av-engineering/video-editing/ 301
 /media/gear                 /av-engineering/gear/          301
