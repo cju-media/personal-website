@@ -1,5 +1,6 @@
-{#- One lazy YouTube embed with a caption. Set `v` = {id, title, note} before including. -#}
+{#- One lazy YouTube embed with a caption. Set `v` = {id, title, note} before including.
+    For a playlist, set `list` (playlist id) instead of `id`; it plays the playlist's first video. -#}
 <figure>
-  <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{{ v.id }}" title="{{ v.title }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
-  <figcaption><a href="https://www.youtube.com/watch?v={{ v.id }}" target="_blank" rel="noopener">{{ v.title }}</a>{% if v.note %} — {{ v.note }}{% endif %}</figcaption>
+  <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{% if v.list %}videoseries?list={{ v.list }}{% else %}{{ v.id }}{% endif %}" title="{{ v.title }}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+  <figcaption><a href="https://www.youtube.com/{% if v.list %}playlist?list={{ v.list }}{% else %}watch?v={{ v.id }}{% endif %}" target="_blank" rel="noopener">{{ v.title }}</a>{% if v.note %} — {{ v.note }}{% endif %}</figcaption>
 </figure>
