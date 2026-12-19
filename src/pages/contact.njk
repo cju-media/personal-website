@@ -2,7 +2,34 @@
 layout: base.njk
 title: Contact
 ---
-<div class="content-page">
+<div class="content-page" id="contact-page-wrapper">
   <h1>Contact</h1>
-  <p>The easiest way to reach Cameron is by email at <a href="mailto:cameronjohnston@icloud.com">cameronjohnston@icloud.com</a>.</p>
+  {#- The address is never written out in the HTML, so simple scrapers can't
+      harvest it. The script builds the mailto: link when someone uses it. -#}
+  <p>The easiest way to reach Cameron is by email at <a id="contact-email" data-u="cameron" data-d="cju.media">cameron [at] cju.media</a>.</p>
 </div>
+
+<script>
+(function() {
+    function init() {
+        if (window.contactEmailInitialized) return;
+        window.contactEmailInitialized = true;
+
+        const link = document.getElementById('contact-email');
+        if (!link) return;
+        link.href = '#';
+        const reveal = () => {
+            link.href = 'mailto:' + link.dataset.u + String.fromCharCode(64) + link.dataset.d;
+        };
+        // Set on intent, before the click or a right-click "copy address"
+        ['pointerenter', 'pointerdown', 'touchstart', 'focus', 'click'].forEach(e =>
+            link.addEventListener(e, reveal, { passive: true }));
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
