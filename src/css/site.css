@@ -276,7 +276,7 @@ main .bio-container{padding:0 40px 10px;}
 }
 .content-page .video-grid{
   display:grid;gap:24px;margin:0 0 24px;
-  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));
 }
 .content-page .video-grid figure{margin:0;}
 .content-page .video-embed{position:relative;aspect-ratio:16/9;background:#000;}
