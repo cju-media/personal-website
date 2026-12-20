@@ -161,8 +161,8 @@
     return {
       style: s,
       canvas: s.editing_bgcolor, canvasLocked: s.locked_bgcolor,
-      box: s.bgcolor, edge: 'none', text: s.textcolor_inverse,
-      messageEdge: 'none', messageText: s.textcolor_inverse,
+      box: s.bgcolor, edge: boxBorder(s), text: s.textcolor_inverse,
+      messageEdge: boxBorder(s), messageText: s.textcolor_inverse,
       comment: s.textcolor, ink: s.textcolor,
       field: s.bgcolor, fieldText: s.textcolor_inverse,
       line: s.elementcolor, dim: s.elementcolor, label: s.accentcolor,
@@ -173,6 +173,33 @@
       bubbleText: s.bubble_bgcolor ? s.textcolor : '#212121',
       cord: s.patchlinecolor, stripe: s.stripecolor
     };
+  }
+
+  // Max outlines object, message and number boxes with a 1px border. The
+  // themes don't list its color, so it sits 70% of the way from the box color
+  // to the style's accentcolor, which reads as the thin, lighter
+  // edge Max draws.
+  function boxBorder(s) { return mix(s.bgcolor, s.accentcolor, 0.7) || 'none'; }
+
+  function parseColor(c) {
+    var m;
+    if (typeof c !== 'string') return null;
+    if ((m = /^#([0-9a-f]{6})$/i.exec(c))) {
+      var n = parseInt(m[1], 16);
+      return [n >> 16 & 255, n >> 8 & 255, n & 255, 1];
+    }
+    if ((m = /^rgba?\(([^)]+)\)$/.exec(c))) {
+      var p = m[1].split(',').map(Number);
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+    return null;
+  }
+
+  function mix(a, b, t) {
+    var x = parseColor(a), y = parseColor(b);
+    if (!x || !y) return null;
+    var c = [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * t); });
+    return 'rgba(' + c.join(',') + ',' + num(x[3] + (y[3] - x[3]) * t) + ')';
   }
 
   // Turns a style dictionary saved in a patch (Max's 0-1 color arrays) into
@@ -834,6 +861,13 @@
 
   // ---------- patcher ----------
 
+  function copy(o, extra) {
+    var out = {}, k;
+    for (k in o) out[k] = o[k];
+    for (k in extra) out[k] = extra[k];
+    return out;
+  }
+
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
   function isPatcher(p) { return !!p && typeof p === 'object' && Array.isArray(p.boxes); }
@@ -1017,6 +1051,14 @@
       var lines = num((presenting && b.presentation_linecount) || (!presenting && b.linecount)) || 1;
       var out;
       C = styleFor(b, base.style, named) || base;
+      // A box's own border settings: "border" 0 turns it off; "bordercolor"
+      // recolors it.
+      if (b.border != null && !num(b.border) && type !== 'panel') {
+        C = copy(C, { edge: 'none', messageEdge: 'none' });
+      } else if (Array.isArray(b.bordercolor) && type !== 'panel') {
+        var bc = color(b.bordercolor, C.edge);
+        C = copy(C, { edge: bc, messageEdge: bc });
+      }
       try {
         out = has(draw, type) ? draw[type](b, r, lines) : placeholder(b, r, type);
       } catch (e) {
