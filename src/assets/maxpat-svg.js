@@ -150,7 +150,10 @@
       "patcher_io_unconnected": "#c0c2c4",
       "patcher_io_connected_outside": "#a6aaa9",
       "patcher_io_connected_inside": "#000000",
-      "comment_outline": "rgba(128,128,128,0.5)"
+      "comment_outline": "rgba(128,128,128,0.5)",
+      // Not a Max key: marks the Max 7 drawing (banded boxes, round iolets,
+      // yellow signal cords), which Max 8's theme file only imitates.
+      "mp_look": "max7"
     }
   };
 
@@ -171,7 +174,8 @@
       iolet: s.patcher_io_unconnected, ioletOn: s.patcher_io_connected_outside,
       bubble: bubble, bubbleEdge: s.bubble_outlinecolor || 'none',
       bubbleText: s.bubble_bgcolor ? s.textcolor : '#212121',
-      cord: s.patchlinecolor, stripe: s.stripecolor
+      cord: s.patchlinecolor, stripe: s.stripecolor,
+      max7: s.mp_look === 'max7'
     };
   }
 
@@ -179,7 +183,18 @@
   // themes don't list its color, so it sits 70% of the way from the box color
   // to the style's accentcolor, which reads as the thin, lighter
   // edge Max draws.
-  function boxBorder(s) { return mix(s.bgcolor, s.accentcolor, 0.7) || 'none'; }
+  // Max 7 had no outline: its boxes carry accent-colored bands instead.
+  function boxBorder(s) {
+    return s.mp_look === 'max7' ? 'none' : mix(s.bgcolor, s.accentcolor, 0.7) || 'none';
+  }
+
+  // Max 7 colors that live in no theme file, sampled from Max 7 itself.
+  var MAX7 = {
+    signal: '#d6f28c', signalDark: '#363f22', // signal cord stripes
+    inletRing: '#e6a294',                     // ring of a connected inlet
+    ioletHole: '#3b3f3e',                     // inside a connected iolet
+    band: 3                                   // inlet/outlet band height
+  };
 
   function parseColor(c) {
     var m;
@@ -485,13 +500,16 @@
       textIn(r, b.maxclass, small(11), { fill: C.dim, align: 1, pad: 2 });
   }
 
+  // scope~ and friends: the theme's box color with a light grid, the trace
+  // in the theme's highlight color (Max 7's pale blue).
   function scope(b, r) {
-    var out = rect(r[0], r[1], r[2], r[3], color(b.bgcolor, '#1e1e1e'), stroke(C.dim));
-    for (var i = 1; i < 4; i++) {
-      out += line(r[0], r[1] + r[3] * i / 4, r[0] + r[2], r[1] + r[3] * i / 4, 'rgba(255,255,255,0.08)');
-      out += line(r[0] + r[2] * i / 4, r[1], r[0] + r[2] * i / 4, r[1] + r[3], 'rgba(255,255,255,0.08)');
+    var out = rect(r[0], r[1], r[2], r[3], color(b.bgcolor, C.box));
+    var grid = color(b.gridcolor, 'rgba(255,255,255,0.16)'), n = 6;
+    for (var i = 1; i < n; i++) {
+      out += line(r[0], r[1] + r[3] * i / n, r[0] + r[2], r[1] + r[3] * i / n, grid);
+      out += line(r[0] + r[2] * i / n, r[1], r[0] + r[2] * i / n, r[1] + r[3], grid);
     }
-    return out + line(r[0], r[1] + r[3] / 2, r[0] + r[2], r[1] + r[3] / 2, color(b.fgcolor, '#79d27c'), 1.2);
+    return out + line(r[0], r[1] + r[3] / 2, r[0] + r[2], r[1] + r[3] / 2, color(b.fgcolor, C.active), 1.2);
   }
 
   function code(b, r) {
@@ -624,6 +642,26 @@
     return meter({ bgcolor: b.slidercolor || b.bgcolor }, r, L('live_meter_bg'));
   }
 
+  // live.gain~: its name above, a pair of meters with the 0 dB mark and a
+  // triangle slider beside them, and the value below.
+  function liveGain(b, r) {
+    var f = small(clamp(num(b.fontsize, 9.5), 7, 14));
+    var text = color(b.textcolor, L('live_control_fg', C.comment));
+    var top = num(b.showname, 1) ? f.size + 4 : 0, bottom = num(b.shownumber, 1) ? f.size + 4 : 0;
+    if (r[3] < r[2]) return liveMeter(b, r); // horizontal: keep it simple
+    var h = Math.max(4, r[3] - top - bottom), y = r[1] + top;
+    var chans = clamp(Math.round(num(b.numchannels, 2)), 1, 8);
+    var bar = Math.max(2, Math.min(5, (r[2] * 0.5) / chans - 1));
+    var x = r[0] + r[2] / 2 - (chans * (bar + 1)) / 2 - 3, out = '';
+    if (top) out += textIn([r[0], r[1], r[2], top], paramName(b) || 'live.gain~', f, { fill: text, align: 1, pad: 0, noWrap: true });
+    for (var i = 0; i < chans; i++) out += rect(x + i * (bar + 1), y, bar, h, color(b.slidercolor || b.bgcolor, L('live_meter_bg', '#000000')));
+    var zero = y + h * 6 / 76, right = x + chans * (bar + 1);
+    out += line(x - 1, zero, right, zero, L('live_control_selection', '#f5a32c'), 1) +
+      path('M' + num(right + 1) + ' ' + num(zero) + 'l6 -4v8z', L('live_control_fill_handle', '#a0a0a0'));
+    if (bottom) out += textIn([r[0], r[1] + r[3] - bottom, r[2], bottom], '0.0 dB', f, { fill: text, align: 1, pad: 0, noWrap: true });
+    return out;
+  }
+
   function kslider(b, r) {
     var range = clamp(Math.round(num(b.range, 61)), 12, 128);
     var offset = clamp(Math.round(num(b.offset, 36)), 0, 127);
@@ -716,6 +754,15 @@
 
   function ezdac(b, r) {
     var s = Math.min(r[2], r[3]), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+    if (C.max7) {
+      // Max 7's ezdac~ is a loudspeaker with sound waves.
+      var u = s / 20, x0 = cx - 6 * u, ink = color(b.offcolor, '#c8d5d8');
+      return frame(r, color(b.bgcolor, C.box), C.edge, 0) +
+        path('M' + num(x0) + ' ' + num(cy - 2.5 * u) + 'h' + num(3 * u) + 'l' + num(4 * u) + ' ' + num(-4 * u) +
+          'v' + num(13 * u) + 'l' + num(-4 * u) + ' ' + num(-4 * u) + 'h' + num(-3 * u) + 'z', ink) +
+        path(arc(cx + 2 * u, cy, 3.5 * u, 50, 130), 'none', stroke(ink, 1.3 * u) + ' stroke-linecap="round"') +
+        path(arc(cx + 2 * u, cy, 6.5 * u, 50, 130), 'none', stroke(ink, 1.3 * u) + ' stroke-linecap="round"');
+    }
     return frame(r, color(b.bgcolor, C.box), C.edge, 3) +
       path(arc(cx, cy, s * 0.26, 35, 325), 'none', stroke(C.label, s * 0.07) + ' stroke-linecap="round"') +
       line(cx, cy - s * 0.32, cx, cy, C.label, s * 0.07);
@@ -729,6 +776,14 @@
 
   var draw = {
     newobj: function (b, r, lines) {
+      if (C.max7) {
+        // Max 7 object boxes: square, with an accent band along the top and
+        // bottom where the inlets and outlets sit.
+        var band = Math.min(MAX7.band, r[3] / 4);
+        return frame(r, color(b.bgcolor, C.box), C.edge, 0) +
+          rect(r[0], r[1], r[2], band, C.label) + rect(r[0], r[1] + r[3] - band, r[2], band, C.label) +
+          textIn(r, b.text, fontOf(b), { fill: color(b.textcolor, C.text), lines: lines });
+      }
       return frame(r, color(b.bgcolor, C.box), C.edge, 4) +
         textIn(r, b.text, fontOf(b), { fill: color(b.textcolor, C.text), lines: lines });
     },
@@ -787,7 +842,7 @@
     },
     number: numberBox, flonum: numberBox, 'number~': numberBox,
     slider: slider, rslider: slider, 'live.slider': slider, multislider: slider,
-    'gain~': gain, 'live.gain~': liveMeter,
+    'gain~': gain, 'live.gain~': liveGain,
     'meter~': meter, 'live.meter~': liveMeter, 'levelmeter~': meter,
     inlet: port, outlet: port,
     dial: dial, 'live.dial': liveDial,
@@ -917,6 +972,23 @@
       num(x2) + ' ' + num(y2);
   }
 
+  // Straight segments through pts, each corner rounded off with radius rad.
+  function roundedPath(pts, rad) {
+    var d = '';
+    for (var i = 1; i < pts.length; i++) {
+      var p = pts[i];
+      if (i === pts.length - 1) { d += 'L' + num(p[0]) + ' ' + num(p[1]); break; }
+      var a = pts[i - 1], n = pts[i + 1];
+      var la = Math.hypot(p[0] - a[0], p[1] - a[1]), ln = Math.hypot(n[0] - p[0], n[1] - p[1]);
+      var k = Math.min(rad, la / 2, ln / 2);
+      if (!(k > 0)) { d += 'L' + num(p[0]) + ' ' + num(p[1]); continue; }
+      d += 'L' + num(p[0] + (a[0] - p[0]) * k / la) + ' ' + num(p[1] + (a[1] - p[1]) * k / la) +
+        'Q' + num(p[0]) + ' ' + num(p[1]) + ' ' +
+        num(p[0] + (n[0] - p[0]) * k / ln) + ' ' + num(p[1] + (n[1] - p[1]) * k / ln);
+    }
+    return d;
+  }
+
   function cord(ln, byId, bounds) {
     var pl = ln && ln.patchline;
     if (!pl || !Array.isArray(pl.source) || !Array.isArray(pl.destination) || num(pl.hidden)) return '';
@@ -926,13 +998,18 @@
     var x2 = ioletX(to.r, num(pl.destination[1]), num(to.b.numinlets)), y2 = to.r[1];
     var d = 'M' + num(x1) + ' ' + num(y1);
     if (Array.isArray(pl.midpoints) && pl.midpoints.length > 1) {
-      // A cord the author routed through points is drawn as straight segments.
+      // A cord the author routed through points is drawn as straight
+      // segments; Max 7 rounds its corners.
+      var pts = [[x1, y1]];
       for (var i = 0; i + 1 < pl.midpoints.length; i += 2) {
         var mx = num(pl.midpoints[i]), my = num(pl.midpoints[i + 1]);
         bounds(mx, my, mx, my);
-        d += 'L' + mx + ' ' + my;
+        pts.push([mx, my]);
       }
-      d += 'L' + num(x2) + ' ' + num(y2);
+      pts.push([x2, y2]);
+      d += C.max7 ? roundedPath(pts, 6) : pts.slice(1).map(function (p) {
+        return 'L' + num(p[0]) + ' ' + num(p[1]);
+      }).join('');
     } else {
       d += cordCurve(x1, y1, x2, y2, bounds);
     }
@@ -946,6 +1023,15 @@
     if (type === 'multichannelsignal') {
       return path(d, 'none', stroke(base, 4.5) + ' ' + attrs) +
         path(d, 'none', stroke(C.stripe, 1.5) + ' ' + attrs);
+    }
+    if (C.max7 && !pl.color) {
+      if (type === 'signal' || type === 'multichannelsignal') {
+        return path(d, 'none', stroke(MAX7.signalDark, 3) + ' ' + attrs) +
+          path(d, 'none', stroke(MAX7.signal, 2) + ' stroke-dasharray="3 3"');
+      }
+      if (!type || type === 'bang' || type === 'int' || type === 'float' || type === 'list') {
+        return path(d, 'none', stroke(base, 2.5) + ' ' + attrs + ' stroke-linecap="round"');
+      }
     }
     var dash = type === 'signal' ? '3 3' : type === 'jit_matrix' ? '6 3' : type === 'jit_gl_texture' ? '1.5 2.5' : '';
     if (dash) {
@@ -1041,7 +1127,17 @@
 
     // Max draws an inlet or outlet as a small tab on the box edge: light when
     // free, dark when a cord is attached.
-    function iolet(x, y, on) {
+    // Max 7 drew half-discs instead: grey when free, hollow with a colored
+    // ring when connected (salmon for inlets, the cord's color for outlets).
+    function iolet(x, y, on, outlet, b, n) {
+      if (C.max7) {
+        var edge = outlet ? y + 2.5 : y, rr = 3.5;
+        var d = 'M' + num(x - rr) + ' ' + num(edge) + 'A' + rr + ' ' + rr + ' 0 0 ' + (outlet ? 1 : 0) +
+          ' ' + num(x + rr) + ' ' + num(edge) + 'z';
+        if (!on) return path(d, C.iolet);
+        var ring = !outlet ? MAX7.inletRing : /signal/.test(outletType(b, n)) ? MAX7.signal : C.cord;
+        return path(d, MAX7.ioletHole, stroke(ring, 1));
+      }
       return rect(x - 3.5, y, 7, 2.5, on ? C.ioletOn : C.iolet, 'rx="1"');
     }
 
@@ -1068,8 +1164,8 @@
       // Max shows inlets and outlets while editing, not in presentation.
       if (!presenting && type !== 'comment' && type !== 'panel' && type !== 'fpic') {
         var ins = Math.min(256, num(b.numinlets)), outs = Math.min(256, num(b.numoutlets));
-        for (i = 0; i < ins; i++) out += iolet(ioletX(r, i, ins), r[1], wired.has('i' + b.id + '#' + i));
-        for (i = 0; i < outs; i++) out += iolet(ioletX(r, i, outs), r[1] + r[3] - 2.5, wired.has('o' + b.id + '#' + i));
+        for (i = 0; i < ins; i++) out += iolet(ioletX(r, i, ins), r[1], wired.has('i' + b.id + '#' + i), false, b, i);
+        for (i = 0; i < outs; i++) out += iolet(ioletX(r, i, outs), r[1] + r[3] - 2.5, wired.has('o' + b.id + '#' + i), true, b, i);
       }
       C = base;
       if (num(b.hidden) && !presenting) out = '<g opacity="0.55">' + out + '</g>';
