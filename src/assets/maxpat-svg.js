@@ -868,6 +868,21 @@
 
   // Max draws cords as straight segments, from the middle of an outlet to the
   // middle of an inlet, through any midpoints the author dragged in.
+  // Max draws a cord as a curve that leaves the outlet heading straight down
+  // and drops into the inlet from straight above: a cubic Bezier with both
+  // handles vertical. The handles lengthen with the distance covered, so a
+  // short cord is nearly straight and a long one sags; a cord running back
+  // up the patch loops out below its outlet and comes in over its inlet.
+  function cordCurve(x1, y1, x2, y2, bounds) {
+    var dx = Math.abs(x2 - x1), dy = y2 - y1;
+    var reach = dy >= 0
+      ? Math.min(Math.max(dy * 0.4, dx * 0.15, 6), 90)
+      : Math.min(Math.max(-dy * 0.35, dx * 0.2, 30), 120);
+    if (dy < 0) bounds(Math.min(x1, x2), y2 - reach * 0.75, Math.max(x1, x2), y1 + reach * 0.75);
+    return 'C' + num(x1) + ' ' + num(y1 + reach) + ' ' + num(x2) + ' ' + num(y2 - reach) + ' ' +
+      num(x2) + ' ' + num(y2);
+  }
+
   function cord(ln, byId, bounds) {
     var pl = ln && ln.patchline;
     if (!pl || !Array.isArray(pl.source) || !Array.isArray(pl.destination) || num(pl.hidden)) return '';
@@ -876,14 +891,17 @@
     var x1 = ioletX(from.r, num(pl.source[1]), num(from.b.numoutlets)), y1 = from.r[1] + from.r[3];
     var x2 = ioletX(to.r, num(pl.destination[1]), num(to.b.numinlets)), y2 = to.r[1];
     var d = 'M' + num(x1) + ' ' + num(y1);
-    if (Array.isArray(pl.midpoints)) {
+    if (Array.isArray(pl.midpoints) && pl.midpoints.length > 1) {
+      // A cord the author routed through points is drawn as straight segments.
       for (var i = 0; i + 1 < pl.midpoints.length; i += 2) {
         var mx = num(pl.midpoints[i]), my = num(pl.midpoints[i + 1]);
         bounds(mx, my, mx, my);
         d += 'L' + mx + ' ' + my;
       }
+      d += 'L' + num(x2) + ' ' + num(y2);
+    } else {
+      d += cordCurve(x1, y1, x2, y2, bounds);
     }
-    d += 'L' + num(x2) + ' ' + num(y2);
 
     // Every cord takes the style's patchlinecolor. Audio and Jitter cords
     // are drawn thicker and striped with its stripecolor; multichannel
