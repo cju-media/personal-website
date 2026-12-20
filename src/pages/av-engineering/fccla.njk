@@ -2,6 +2,19 @@
 layout: base.njk
 title: FCCLA Systems
 ---
+{#- One-at-a-time fading carousel; the script at the bottom runs every one. -#}
+{% macro carousel(slides, label, note) %}
+  <figure class="carousel" role="group" aria-roledescription="carousel" aria-label="{{ label }}">
+    <div class="carousel-stage">
+      {% for c in slides %}<img src="/assets/fccla/{{ c.f }}.jpg" alt="{{ c.alt }}" data-title="{{ c.title }}" width="1600" height="900"{% if loop.first %} class="is-active is-shown"{% endif %}>
+      {% endfor %}
+    </div>
+    <div class="carousel-bar">
+      <figcaption><span class="carousel-title">{{ slides[0].title }}</span> · {{ note }}</figcaption>
+      <button type="button" hidden>Pause</button>
+    </div>
+  </figure>
+{% endmacro %}
 <div id="fccla-page-wrapper" class="content-page wide">
   <style>
     #fccla-page-wrapper .flow {
@@ -19,8 +32,25 @@ title: FCCLA Systems
     #fccla-page-wrapper .chapters { list-style: none; padding: 0; margin: 0; }
     #fccla-page-wrapper .chapters li { display: flex; gap: 16px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); }
     #fccla-page-wrapper .chapters span { font-family: 'Barlow Condensed', sans-serif; color: var(--accent-content); min-width: 48px; }
-    #fccla-page-wrapper .content-wrapper figure { margin: 0; }
-    #fccla-page-wrapper .content-wrapper img { width: 100%; height: auto; display: block; }
+    #fccla-page-wrapper .carousel { margin: 24px 0 32px; }
+    #fccla-page-wrapper .carousel-stage { position: relative; aspect-ratio: 16 / 9; background: #1d1a19; overflow: hidden; }
+    /* One card at a time: the current card fades fully out before the script
+       moves .is-active to the next one, so two are never visible together. */
+    #fccla-page-wrapper .carousel-stage img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+      opacity: 0; visibility: hidden; transition: opacity .7s ease;
+    }
+    #fccla-page-wrapper .carousel-stage img.is-active { visibility: visible; }
+    #fccla-page-wrapper .carousel-stage img.is-active.is-shown { opacity: 1; }
+    #fccla-page-wrapper .carousel-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 8px; }
+    #fccla-page-wrapper .carousel-bar figcaption { margin: 0; }
+    #fccla-page-wrapper .carousel-bar button {
+      font: inherit; font-size: 14px; color: var(--ink); background: none; cursor: pointer;
+      border: 1px solid var(--rule); padding: 6px 14px; min-width: 76px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #fccla-page-wrapper .carousel-stage img { transition: none; }
+    }
   </style>
 
   <h1>First Congregational Church of LA</h1>
@@ -54,23 +84,74 @@ title: FCCLA Systems
   </div>
 
   <h2>Screens around campus</h2>
-  <div class="content-wrapper">
-    <div>
-      <p>Lobby and hallway screens run on Raspberry Pis fed by <a href="https://github.com/cju-media/content-display" target="_blank" rel="noopener">Content Display</a>, a playback system Cameron built in Max. Cards for upcoming events, the newsletter, the next service and the weather are generated automatically, and event flyers come down once the date has passed.</p>
-      <p>Each Pi also checks that its picture is really moving, not just that the player is running, and restarts itself if it freezes.</p>
-    </div>
-    <figure>
-      <img src="/assets/fccla/upcoming-events-card.jpg" width="1400" height="788" loading="lazy" alt="Upcoming Events card in the church's red and cream, listing a sound bath and three Christmas Eve services">
-      <figcaption>An events card generated for the screens, December 2026</figcaption>
-    </figure>
-  </div>
+  <p>Lobby and hallway screens run on Raspberry Pis fed by <a href="https://github.com/cju-media/content-display" target="_blank" rel="noopener">Content Display</a>, a playback system Cameron built in Max. Cards for upcoming events, the newsletter, the next service and the weather are generated automatically, and event flyers come down once the date has passed.</p>
+  <p>Each Pi also checks that its picture is really moving, not just that the player is running, and restarts itself if it freezes.</p>
+  {{ carousel([
+    {f: "card-service", title: "Today's Service", alt: "Today's Service card with the Advent 4 title graphic and a QR code to watch on YouTube"},
+    {f: "card-events", title: "Upcoming Events", alt: "Upcoming Events card listing a sound bath and three Christmas Eve services"},
+    {f: "card-newsletter", title: "Meetinghouse Newsletter", alt: "Meetinghouse Newsletter card with four highlights from the week and a QR code to the full issue"},
+    {f: "card-weather", title: "Upcoming Forecast", alt: "Upcoming Forecast card with today's weather and the next ten days"}
+  ], "Cards from the campus screens", "generated December 2026") }}
 
   <h2>Keeping the crew in step</h2>
   <p>One shared schedule drives a crew web page, personal weekly schedules by email, and texts for shift reminders, changes and cancellations. Notes from the church calendar are matched to the right events automatically.</p>
+  {{ carousel([
+    {f: "schedule-overview", title: "Schedule overview", alt: "Tech Info schedule page: a table of dates, crew assignments, call times and events"},
+    {f: "schedule-sunday", title: "A Sunday service", alt: "Event details for a Sunday service: call time, venue, Communion note, and the list of lavalier microphones"},
+    {f: "schedule-event", title: "A Sound Bath in Shatto Chapel", alt: "Event details for a Sound Bath Meditation: call time, venue, load-in, doors and event times"}
+  ], "Screenshots of the crew schedule page", "names hidden") }}
   <p>A weekly scan also looks for public events near the church that could interfere with wireless microphones, so frequencies can be coordinated ahead of time.</p>
 
   <h2>Knowing before Sunday</h2>
   <p>The servers behind the stream and screens are checked every ten minutes, and a second monitor watches the first. Failures that need a person send an email or a text, and a live dashboard shows how every workflow connects and when it last ran.</p>
 
   <p class="see-also">See also: <a href="/av-engineering/highlights/">the newest Sunday service</a> · <a href="/max-programming/max/">the Max camera controller</a> · <a href="/av-engineering/installation/">installation</a> · <a href="/max-programming/programming/">programming</a></p>
+
+  <script>
+  (function () {
+    var HOLD = 5000, FADE = 700;
+    function init() {
+      document.querySelectorAll('#fccla-page-wrapper .carousel').forEach(start);
+    }
+    function start(root) {
+      if (root.dataset.ready) return;
+      root.dataset.ready = '1';
+      var slides = Array.prototype.slice.call(root.querySelectorAll('.carousel-stage img'));
+      var title = root.querySelector('.carousel-title');
+      var button = root.querySelector('button');
+      var current = 0, timer = null;
+      var playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function next() {
+        var n = (current + 1) % slides.length;
+        // Wait on this card if the next one has not finished loading.
+        if (!slides[n].complete) { timer = setTimeout(next, 500); return; }
+        slides[current].classList.remove('is-shown');
+        timer = setTimeout(function () {
+          slides[current].classList.remove('is-active');
+          current = n;
+          slides[current].classList.add('is-active');
+          title.textContent = slides[current].dataset.title;
+          void slides[current].offsetWidth; // start the fade from opacity 0
+          slides[current].classList.add('is-shown');
+          timer = playing ? setTimeout(next, HOLD + FADE) : null;
+        }, FADE);
+      }
+      function label() { button.textContent = playing ? 'Pause' : 'Play'; }
+
+      button.addEventListener('click', function () {
+        playing = !playing;
+        clearTimeout(timer);
+        if (playing) next();
+        else slides[current].classList.add('is-shown'); // undo a fade in progress
+        label();
+      });
+      button.hidden = false;
+      label();
+      if (playing) timer = setTimeout(next, HOLD);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
 </div>
