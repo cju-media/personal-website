@@ -400,7 +400,28 @@ title: Max
             font-size: 0.9rem;
         }
 
+        /* Download and GitHub, side by side with room around them. */
+        #max-patches-page-wrapper .patch-actions {
+            display: flex;
+            gap: 16px;
+            margin: 16px 0 14px;
+            flex-shrink: 0;
+        }
+        #max-patches-page-wrapper .patch-actions .repo-button {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            cursor: pointer;
+        }
+        #max-patches-page-wrapper .patch-actions .repo-button:disabled {
+            opacity: 0.5;
+            cursor: default;
+            transform: none;
+            background-color: #333;
+        }
+
         @media (max-width: 768px) {
+            #max-patches-page-wrapper .patch-actions { flex-direction: column; gap: 12px; }
             #max-patches-page-wrapper #patch-modal-content {
                 width: 96%;
                 padding: 20px 14px;
@@ -486,7 +507,10 @@ title: Max
             </div>
             <p id="patch-status" role="status"></p>
 
-            <a id="patch-github-link" class="repo-button" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+            <div class="patch-actions">
+                <button type="button" id="patch-download" class="repo-button" disabled>Download patch</button>
+                <a id="patch-github-link" class="repo-button" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+            </div>
         </div>
     </div>
 
@@ -716,6 +740,8 @@ title: Max
                 let depth = 0;          // how many patchers deep the viewer is
                 let followingHistory = false; // set while popstate drives the viewer
                 const githubLink = wrapper.querySelector('#patch-github-link');
+                const downloadButton = wrapper.querySelector('#patch-download');
+                let shownPath = null; // the file picked in the patch list
                 let currentRepo = null; // MaxpatViewer.repo() for the open modal
                 let modalRequest = 0;   // drops results from a modal closed or replaced since
 
@@ -788,6 +814,32 @@ title: Max
                 }
 
                 backButton.addEventListener('click', () => goUp(depth - 1));
+
+                // Saves the patch file picked in the list. GitHub's files are on
+                // another origin, where a link's download attribute is ignored,
+                // so it is fetched and saved from a local blob.
+                downloadButton.addEventListener('click', async () => {
+                    if (!currentRepo || !shownPath) return;
+                    const repo = currentRepo, path = shownPath, name = path.split('/').pop();
+                    downloadButton.disabled = true;
+                    downloadButton.textContent = 'Downloading...';
+                    try {
+                        const url = URL.createObjectURL(await repo.fetchFile(path));
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = name;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 10000);
+                        downloadButton.textContent = 'Download patch';
+                    } catch (err) {
+                        console.error(err);
+                        downloadButton.textContent = 'Download failed, try again';
+                    } finally {
+                        if (repo === currentRepo) downloadButton.disabled = false;
+                    }
+                });
                 viewButtons.forEach(b => b.addEventListener('click', () => viewer.setView(b.dataset.view)));
                 wrapper.querySelectorAll('.patch-toolbar [data-zoom]').forEach(b =>
                     b.addEventListener('click', () => viewer.zoom(Number(b.dataset.zoom))));
@@ -868,6 +920,9 @@ title: Max
                     if (!currentRepo || !path) return;
                     patchStatus.textContent = 'Loading ' + path.split('/').pop() + '...';
                     githubLink.href = currentRepo.githubUrl(path);
+                    shownPath = path;
+                    downloadButton.disabled = false;
+                    downloadButton.title = 'Download ' + path.split('/').pop();
                     try {
                         const loaded = await currentRepo.load(path);
                         if (mine !== modalRequest) return;
@@ -910,6 +965,10 @@ title: Max
                     currentRepo = null;
                     modalTitle.textContent = repo.name.replace(/[-_]/g, ' ');
                     githubLink.href = repo.html_url;
+                    shownPath = null;
+                    downloadButton.disabled = true;
+                    downloadButton.textContent = 'Download patch';
+                    downloadButton.removeAttribute('title');
                     fileSelect.hidden = true;
                     fileSelect.innerHTML = '';
                     viewer.clear(); depth = 0; showCrumbs([]);

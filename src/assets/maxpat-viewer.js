@@ -161,7 +161,13 @@
       githubUrl: (path) => 'https://github.com/' + owner + '/' + name + '/blob/' + ref + '/' +
         path.split('/').map(encodeURIComponent).join('/'),
       mainPatch: async () => (await projectMain()) || guess(),
-      load
+      load,
+      // The file exactly as it is in the repo, for downloading.
+      fetchFile: async (path) => {
+        const r = await fetch(raw(path));
+        if (!r.ok) throw new Error('GitHub answered ' + r.status);
+        return r.blob();
+      }
     };
   }
 
