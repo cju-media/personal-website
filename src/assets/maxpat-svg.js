@@ -127,7 +127,8 @@
       "patcher_io_unconnected": "#c0c2c4",
       "patcher_io_connected_outside": "#a6aaa9",
       "patcher_io_connected_inside": "#000000",
-      "comment_outline": "rgba(128,128,128,0.5)"
+      "comment_outline": "rgba(128,128,128,0.5)",
+      "mp_look": "max8"
     },
     "max7": {
       "bgcolor": "#4a4f4d",
@@ -184,16 +185,17 @@
   // themes don't list its color, so it sits 70% of the way from the box color
   // to the style's accentcolor, which reads as the thin, lighter
   // edge Max draws.
-  // Max 7 and Max 9 have no outline: their boxes carry bands instead.
+  // Max 7, 8 and 9 have no outline: their boxes carry bands instead.
   function boxBorder(s) {
     return LOOKS[s.mp_look] ? 'none' : mix(s.bgcolor, s.accentcolor, 0.7) || 'none';
   }
 
-  // How Max 7 and Max 9 draw boxes, iolets and cords. None of it is in a
+  // How Max 7, 8 and 9 draw boxes, iolets and cords. None of it is in a
   // theme file; the colors were sampled from screenshots of each.
   //   band: height of the strip along a box's top and bottom where the
   //     inlets and outlets sit, in bandColor (null: the theme's accentcolor)
-  //   signal, signalDark: the stripes of an audio cord
+  //   signal, signalDark: the stripes of an audio cord; mc, mcDark: of a
+  //     multichannel cord
   //   hole: inside a connected inlet or outlet; hot/cold: ring of a
   //     connected left/other inlet; outlet: ring of a connected outlet
   //     (null: the cord's own color)
@@ -202,11 +204,19 @@
   var LOOKS = {
     max7: {
       band: 3, bandColor: null, signal: '#d8fa8a', signalDark: '#363f22',
+      mc: '#7bcef4', mcDark: '#1a3441',
       hole: '#3b3f3e', hot: '#e6a294', cold: '#e6a294', outlet: null,
+      name: null, speaker: '#c8d5d8'
+    },
+    max8: {
+      band: 4, bandColor: null, signal: '#dfefa5', signalDark: '#333333',
+      mc: '#7bcef4', mcDark: '#1a3441',
+      hole: '#333333', hot: '#e7c4ba', cold: '#e7c4ba', outlet: '#d2d29b',
       name: null, speaker: '#c8d5d8'
     },
     max9: {
       band: 4, bandColor: '#707070', signal: '#daff83', signalDark: '#363f20',
+      mc: '#7bcef4', mcDark: '#1a3441', // assumed to match Max 8
       hole: '#404040', hot: '#ffb7a8', cold: '#a3e5f0', outlet: '#d6dd6c',
       name: '#f4c373', speaker: '#343434'
     }
@@ -776,7 +786,7 @@
   function ezdac(b, r) {
     var s = Math.min(r[2], r[3]), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
     if (C.look) {
-      // Max 7 and 9 draw ezdac~ as a loudspeaker with sound waves.
+      // Max 7 to 9 draw ezdac~ as a loudspeaker with sound waves.
       var u = s / 20, x0 = cx - 6 * u, ink = color(b.offcolor, C.look.speaker);
       return frame(r, color(b.bgcolor, C.box), C.edge, 0) +
         path('M' + num(x0) + ' ' + num(cy - 2.5 * u) + 'h' + num(3 * u) + 'l' + num(4 * u) + ' ' + num(-4 * u) +
@@ -798,7 +808,7 @@
   var draw = {
     newobj: function (b, r, lines) {
       if (C.look) {
-        // Max 7 and 9 object boxes: square, with a band along the top and
+        // Max 7 to 9 object boxes: square, with a band along the top and
         // bottom where the inlets and outlets sit. Max 9 colors the name.
         var band = Math.min(C.look.band, r[3] / 4), bc = C.look.bandColor || C.label;
         return frame(r, color(b.bgcolor, C.box), C.edge, 0) +
@@ -1023,7 +1033,7 @@
     var d = 'M' + num(x1) + ' ' + num(y1);
     if (Array.isArray(pl.midpoints) && pl.midpoints.length > 1) {
       // A cord the author routed through points is drawn as straight
-      // segments; Max 7 and 9 round its corners.
+      // segments; Max 7 to 9 round its corners.
       var pts = [[x1, y1]];
       for (var i = 0; i + 1 < pl.midpoints.length; i += 2) {
         var mx = num(pl.midpoints[i]), my = num(pl.midpoints[i + 1]);
@@ -1044,18 +1054,22 @@
     var type = outletType(from.b, num(pl.source[1]));
     var base = color(pl.color, C.cord);
     var attrs = 'stroke-linejoin="round"';
-    if (type === 'multichannelsignal') {
-      return path(d, 'none', stroke(base, 4.5) + ' ' + attrs) +
-        path(d, 'none', stroke(C.stripe, 1.5) + ' ' + attrs);
-    }
     if (C.look && !pl.color) {
-      if (type === 'signal' || type === 'multichannelsignal') {
+      if (type === 'signal') {
         return path(d, 'none', stroke(C.look.signalDark, 3) + ' ' + attrs) +
           path(d, 'none', stroke(C.look.signal, 2) + ' stroke-dasharray="3 3"');
+      }
+      if (type === 'multichannelsignal') {
+        return path(d, 'none', stroke(C.look.mcDark, 3.5) + ' ' + attrs) +
+          path(d, 'none', stroke(C.look.mc, 2.5) + ' stroke-dasharray="3 3"');
       }
       if (!type || type === 'bang' || type === 'int' || type === 'float' || type === 'list') {
         return path(d, 'none', stroke(base, 2) + ' ' + attrs + ' stroke-linecap="round"');
       }
+    }
+    if (type === 'multichannelsignal') {
+      return path(d, 'none', stroke(base, 4.5) + ' ' + attrs) +
+        path(d, 'none', stroke(C.stripe, 1.5) + ' ' + attrs);
     }
     var dash = type === 'signal' ? '3 3' : type === 'jit_matrix' ? '6 3' : type === 'jit_gl_texture' ? '1.5 2.5' : '';
     if (dash) {
@@ -1151,7 +1165,7 @@
 
     // Max draws an inlet or outlet as a small tab on the box edge: light when
     // free, dark when a cord is attached.
-    // Max 7 and 9 draw half-discs instead: grey when free, hollow with a
+    // Max 7 to 9 draw half-discs instead: grey when free, hollow with a
     // colored ring when connected.
     function iolet(x, y, on, outlet, b, n) {
       var lk = C.look;
