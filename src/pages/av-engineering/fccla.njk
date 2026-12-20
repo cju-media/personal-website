@@ -27,8 +27,22 @@ title: FCCLA Systems
     #fccla-page-wrapper .flow li {
       counter-increment: step; margin: 0; padding: 14px 0 0; border-top: 2px solid var(--accent-content);
     }
-    #fccla-page-wrapper .flow strong { display: block; margin-bottom: 4px; }
-    #fccla-page-wrapper .flow strong::before { content: counter(step) ". "; }
+    #fccla-page-wrapper .flow summary { cursor: pointer; list-style: none; }
+    #fccla-page-wrapper .flow summary::-webkit-details-marker { display: none; }
+    #fccla-page-wrapper .flow strong { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    #fccla-page-wrapper .flow strong span::before { content: counter(step) ". "; }
+    /* The caret: points down, flips up when the step is open. */
+    #fccla-page-wrapper .flow strong::after {
+      content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px 4px 12px;
+      border: solid var(--accent-content); border-width: 0 2px 2px 0;
+      transform: rotate(45deg); transition: transform .2s ease;
+    }
+    #fccla-page-wrapper .flow details[open] strong::after { transform: translateY(4px) rotate(225deg); }
+    #fccla-page-wrapper .flow summary:hover strong { color: var(--accent-content); }
+    #fccla-page-wrapper .flow summary:focus-visible { outline: 2px solid var(--accent-content); outline-offset: 4px; }
+    #fccla-page-wrapper .flow ul { margin: 12px 0 0; padding: 0; list-style: none; }
+    #fccla-page-wrapper .flow ul li { counter-increment: none; border-top: 1px solid var(--rule); padding: 8px 0; font-size: 15px; line-height: 1.4; }
+    @media (prefers-reduced-motion: reduce) { #fccla-page-wrapper .flow strong::after { transition: none; } }
     #fccla-page-wrapper .chapters { list-style: none; padding: 0; margin: 0; }
     #fccla-page-wrapper .chapters li { display: flex; gap: 16px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--rule); }
     #fccla-page-wrapper .chapters span { font-family: 'Barlow Condensed', sans-serif; color: var(--accent-content); min-width: 48px; }
@@ -60,13 +74,53 @@ title: FCCLA Systems
   </ul>
 
   <h2>From a PDF to a Sunday stream</h2>
-  <p>Each week starts with one file, the Order of Worship. Uploading it sets the rest in motion.</p>
+  <p>Each week starts with one file, the Order of Worship. Uploading it sets the rest in motion. Open a step to see how it works.</p>
   <ol class="flow">
-    <li><strong>Read</strong>The PDF is parsed into titles, composers, performers, hymns and readings.</li>
-    <li><strong>Design</strong>Illustrator builds the title graphics in three colors. Cameron gets a text and picks one from his phone.</li>
-    <li><strong>Slides</strong>ProPresenter gets its hymn lyrics, preludes and musical gifts, matched to that week's service.</li>
-    <li><strong>Stream</strong>The YouTube broadcast is created with its title, thumbnail, description and playlist.</li>
-    <li><strong>Archive</strong>The sermon recording is filed and uploaded to YouTube on Monday morning.</li>
+    <li><details>
+      <summary><strong><span>Read</span></strong>The PDF is parsed into titles, composers, performers, hymns and readings.</summary>
+      <ul>
+        <li>Gemini reads the PDF against a detailed set of rules, then re-checks that no piece or performer was missed.</li>
+        <li>Each credit becomes its own small text file, which the slides and stream draw from.</li>
+        <li>The run-of-show script is read too, for microphone assignments and whether there is Communion.</li>
+        <li>A file that has not changed is not read again.</li>
+      </ul>
+    </details></li>
+    <li><details>
+      <summary><strong><span>Design</span></strong>Illustrator builds the title graphics in three colors. Cameron gets a text and picks one from his phone.</summary>
+      <ul>
+        <li>The cover art is pulled from the PDF and enlarged, and panel colors are suggested to go with it.</li>
+        <li>A script updates last week's Illustrator files with the new art, titles, date and preacher.</li>
+        <li>Once a version is picked, it is filed and sent on to the stream in under a minute.</li>
+        <li>Graphics edited by hand are never overwritten without asking.</li>
+      </ul>
+    </details></li>
+    <li><details>
+      <summary><strong><span>Slides</span></strong>ProPresenter gets its hymn lyrics, preludes and musical gifts, matched to that week's service.</summary>
+      <ul>
+        <li>Hymn decks are rebuilt from the lyrics and placed in the Sunday playlist.</li>
+        <li>Prelude slides beyond the number of pieces that week are switched off.</li>
+        <li>A Musical Gift deck is added when the service has one, and removed when it does not.</li>
+        <li>Every file is backed up before it is changed.</li>
+      </ul>
+    </details></li>
+    <li><details>
+      <summary><strong><span>Stream</span></strong>The YouTube broadcast is created with its title, thumbnail, description and playlist.</summary>
+      <ul>
+        <li>If the graphic arrives before the title and description are ready, the stream waits for them.</li>
+        <li>The finished link is added to the sermon description, and Cameron gets a text.</li>
+        <li>Later corrections to the service update the description on their own.</li>
+        <li>A fix made by hand on YouTube stays until the service details themselves change.</li>
+      </ul>
+    </details></li>
+    <li><details>
+      <summary><strong><span>Archive</span></strong>On Monday morning the sermon is cut from the stream and posted to YouTube on its own.</summary>
+      <ul>
+        <li>The chapter times marked during the service show where the sermon starts and ends.</li>
+        <li>Its audio is set over a still image, with that week's graphic as the thumbnail.</li>
+        <li>It joins the sermon series playlist with its own title and description.</li>
+        <li>A separate check sends an alert if the Monday run did not happen.</li>
+      </ul>
+    </details></li>
   </ol>
 
   <h2>Chapters, marked live</h2>
