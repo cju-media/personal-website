@@ -2,7 +2,7 @@
  *
  *   const viewer = MaxpatViewer.create(stageElement, { onChange(state) {} });
  *   viewer.open(patcher, name, { images, patchers, theme });
- *   viewer.setView('presentation' | 'patching'); viewer.back();
+ *   viewer.setView('presentation' | 'patching'); viewer.back(); viewer.goTo(level);
  *   viewer.zoom(factor); viewer.fit();
  *
  * Drag pans; pinch or ctrl/cmd + wheel zooms; clicking a gold-outlined box
@@ -153,7 +153,7 @@
         for (const q of next) await walk(q);
       }
       await walk(top);
-      return { patcher: top, images, patchers };
+      return { patcher: top, images, patchers, file: (n) => byName.has(n) };
     }
 
     return {
@@ -161,7 +161,40 @@
       githubUrl: (path) => 'https://github.com/' + owner + '/' + name + '/blob/' + ref + '/' +
         path.split('/').map(encodeURIComponent).join('/'),
       mainPatch: async () => (await projectMain()) || guess(),
-      load
+      load,
+      // A Max project (.maxproj) keeps its patches, code and media together.
+      isProject: files.some((f) => /\.maxproj$/i.test(f.path)),
+      // The whole repo as a zip, from GitHub.
+      zipUrl: 'https://github.com/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name) +
+        '/archive/' + ref.split('/').map(encodeURIComponent).join('/') + '.zip',
+      // Other files in the repo a loaded patch needs: the abstractions it
+      // opens, and any file it names (samples, images, scripts, text files).
+      dependenciesOf: (path, loaded) => {
+        const used = new Set();
+        loaded.patchers.forEach((p, n) => used.add(byName.get(n)));
+        const text = [loaded.patcher, ...loaded.patchers.values()].map((p) => JSON.stringify(p)).join('\n');
+        files.slice(0, 3000).forEach((f) => {
+          const base = f.path.split('/').pop();
+          if (f.path === path || base.length < 5 || !/\.\w+$/.test(base)) return;
+          if (/^(readme|license|licence|changelog)\b|^\./i.test(base)) return;
+          if (text.includes(base)) used.add(f.path);
+        });
+        used.delete(undefined);
+        return [...used];
+      },
+      // A file named by a patch (a script, a coll), found anywhere in the repo.
+      pathOf: (base) => byName.get(base) || null,
+      fetchText: async (path) => {
+        const r = await fetch(raw(path));
+        if (!r.ok) throw new Error('GitHub answered ' + r.status);
+        return r.text();
+      },
+      // The file exactly as it is in the repo, for downloading.
+      fetchFile: async (path) => {
+        const r = await fetch(raw(path));
+        if (!r.ok) throw new Error('GitHub answered ' + r.status);
+        return r.blob();
+      }
     };
   }
 
@@ -169,6 +202,9 @@
 
   function create(stage, options) {
     const onChange = (options && options.onChange) || function () {};
+    // Called with { name } or { code, title } when a box that opens a text
+    // file or holds code is clicked.
+    const onOpenFile = (options && options.onOpenFile) || function () {};
     let trail = []; // [{ name, patcher, view }], outermost first
     let ctx = { images: new Map(), patchers: new Map(), theme: 'dark' };
     let full = null; // the whole drawing
@@ -216,7 +252,7 @@
         canPresent: here ? MaxpatSvg.hasPresentation(here.patcher) : false,
         canGoBack: trail.length > 1,
         count: here ? here.count : 0,
-        hasSubs: !!(svg() && svg().querySelector('[data-sub]'))
+        hasSubs: !!(svg() && svg().querySelector('[data-sub], [data-file]'))
       };
     }
 
@@ -226,7 +262,8 @@
         view: here.view,
         theme: ctx.theme,
         image: (n) => ctx.images.get(n) || null,
-        patcher: (n) => ctx.patchers.get(n) || null
+        patcher: (n) => ctx.patchers.get(n) || null,
+        file: ctx.file
       });
       here.count = out.count;
       stage.innerHTML = out.svg;
@@ -245,6 +282,12 @@
 
     function openSub(g) {
       const here = trail[trail.length - 1];
+      if (g.dataset.file) {
+        const fe = here.patcher.boxes[Number(g.dataset.file)];
+        const f = fe && MaxpatSvg.fileOf(fe.box, { file: ctx.file });
+        if (f) onOpenFile(f);
+        return;
+      }
       const entry = here.patcher.boxes[Number(g.dataset.sub)];
       const b = entry && entry.box;
       const sub = MaxpatSvg.subpatcherOf(b, { patcher: (n) => ctx.patchers.get(n) || null });
@@ -269,7 +312,7 @@
         pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), w: box.w };
         drag = null;
       } else if (pointers.size === 1) {
-        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub]') };
+        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub], [data-file]') };
       }
     });
     stage.addEventListener('pointermove', (e) => {
@@ -301,7 +344,7 @@
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
     stage.addEventListener('keydown', (e) => {
-      const g = e.target.closest('[data-sub]');
+      const g = e.target.closest('[data-sub], [data-file]');
       if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSub(g); }
     });
 
@@ -310,7 +353,8 @@
         ctx = {
           images: (extra && extra.images) || new Map(),
           patchers: (extra && extra.patchers) || new Map(),
-          theme: (extra && extra.theme) || MaxpatSvg.themeOf(patcher)
+          theme: (extra && extra.theme) || MaxpatSvg.themeOf(patcher),
+          file: (extra && extra.file) || null
         };
         trail = [];
         enter(name, patcher);
@@ -323,6 +367,13 @@
       back() {
         if (trail.length < 2) return;
         trail.pop();
+        show();
+      },
+      // Returns to the level'th patcher in the trail (1 is the top one).
+      goTo(level) {
+        const keep = Math.max(1, Math.min(trail.length, Math.floor(level)));
+        if (keep === trail.length) return;
+        trail.length = keep;
         show();
       },
       zoom: (f) => zoom(f),

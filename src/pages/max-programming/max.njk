@@ -348,6 +348,139 @@ title: Max
         #max-patches-page-wrapper #patch-stage .mp-sub { opacity: 0.45; }
         #max-patches-page-wrapper #patch-stage [data-sub]:hover .mp-sub,
         #max-patches-page-wrapper #patch-stage [data-sub]:focus .mp-sub { opacity: 1; }
+        #max-patches-page-wrapper #patch-stage-wrap { position: relative; flex-shrink: 0; }
+        /* Shown over the patch while inside a subpatcher: a way back out. */
+        #max-patches-page-wrapper #patch-crumbs {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        #max-patches-page-wrapper #patch-crumbs[hidden] { display: none; }
+        #max-patches-page-wrapper #patch-crumbs > * { pointer-events: auto; }
+        #max-patches-page-wrapper #patch-crumbs button {
+            background: rgba(20, 20, 20, 0.85);
+            color: #ddd;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font: 0.85rem monospace;
+            cursor: pointer;
+            max-width: 22ch;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #max-patches-page-wrapper #patch-crumbs button:hover,
+        #max-patches-page-wrapper #patch-crumbs button:focus-visible { background: #333; color: #fff; border-color: #ceb04a; }
+        #max-patches-page-wrapper #patch-crumbs .crumb-back { color: #ceb04a; border-color: #ceb04a; font-weight: bold; }
+        #max-patches-page-wrapper #patch-crumbs .crumb-sep { color: #ccc; text-shadow: 0 0 3px #000; }
+        #max-patches-page-wrapper #patch-crumbs .crumb-here {
+            background: rgba(20, 20, 20, 0.85);
+            color: #fff;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font: 0.85rem monospace;
+            max-width: 26ch;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        /* Max's code editor: a window over the patch with numbered lines. */
+        #max-patches-page-wrapper #patch-editor {
+            position: absolute;
+            inset: 4% 4%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            background: #171717;
+            border: 1px solid #3c3c3c;
+            border-radius: 6px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+        #max-patches-page-wrapper #patch-editor[hidden] { display: none; }
+        #max-patches-page-wrapper #patch-editor header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 8px 6px 14px;
+            background: #202020;
+            border-bottom: 1px solid #3c3c3c;
+            font: bold 0.9rem Menlo, Monaco, Consolas, monospace;
+            color: #e5e5e5;
+        }
+        #max-patches-page-wrapper #patch-editor-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #max-patches-page-wrapper #patch-editor header a {
+            color: #aaa;
+            font-weight: normal;
+            font-size: 0.8rem;
+            text-decoration: none;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 3px 8px;
+        }
+        #max-patches-page-wrapper #patch-editor header a:hover { color: #fff; border-color: #ceb04a; }
+        #max-patches-page-wrapper #patch-editor-close {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 6px;
+        }
+        #max-patches-page-wrapper #patch-editor-close:hover { color: #fff; }
+        #max-patches-page-wrapper #patch-editor-body {
+            flex: 1;
+            overflow: auto;
+            cursor: text;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        #max-patches-page-wrapper #patch-editor-code {
+            margin: 0;
+            padding: 8px 0;
+            min-width: max-content;
+            font: 13px/1.55 Menlo, Monaco, Consolas, 'Courier New', monospace;
+            color: #c1c1c1;
+            tab-size: 4;
+        }
+        #max-patches-page-wrapper #patch-editor-code .ln {
+            position: sticky;
+            left: 0;
+            display: inline-block;
+            box-sizing: border-box;
+            min-width: 4.2em; /* four digits and padding */
+            padding: 0 0.9em 0 0.6em;
+            margin-right: 0.6em;
+            text-align: right;
+            color: #717171;
+            background: #202020;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #max-patches-page-wrapper #patch-editor-code .tk-kw { color: #a3b8f4; }
+        #max-patches-page-wrapper #patch-editor-code .tk-id { color: #93bed6; }
+        #max-patches-page-wrapper #patch-editor-code .tk-fn { color: #e3be7a; }
+        #max-patches-page-wrapper #patch-editor-code .tk-st { color: #f2a791; }
+        #max-patches-page-wrapper #patch-editor-code .tk-nu { color: #8fd8c8; }
+        #max-patches-page-wrapper #patch-editor-code .tk-cm { color: #96ce94; }
+        #max-patches-page-wrapper #patch-editor-code .tk-br { color: #c98dab; }
+        #max-patches-page-wrapper #patch-editor-note { color: #999; padding: 16px; font: 0.9rem monospace; }
+
         #max-patches-page-wrapper #patch-status {
             margin: -10px 0 0;
             min-height: 1.4em;
@@ -356,7 +489,29 @@ title: Max
             font-size: 0.9rem;
         }
 
+        /* Download and GitHub, side by side with room around them. */
+        #max-patches-page-wrapper .patch-actions {
+            display: flex;
+            gap: 16px;
+            margin: 16px 0 14px;
+            flex-shrink: 0;
+        }
+        #max-patches-page-wrapper .patch-actions .repo-button {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            cursor: pointer;
+        }
+        #max-patches-page-wrapper .patch-actions .repo-button[hidden] { display: none; }
+        #max-patches-page-wrapper .patch-actions .repo-button:disabled {
+            opacity: 0.5;
+            cursor: default;
+            transform: none;
+            background-color: #333;
+        }
+
         @media (max-width: 768px) {
+            #max-patches-page-wrapper .patch-actions { flex-direction: column; gap: 12px; }
             #max-patches-page-wrapper #patch-modal-content {
                 width: 96%;
                 padding: 20px 14px;
@@ -436,15 +591,31 @@ title: Max
                 <button type="button" data-zoom="0.714" aria-label="Zoom in">+</button>
                 <button type="button" id="patch-fit">Fit</button>
             </div>
-            <div id="patch-stage"></div>
+            <div id="patch-stage-wrap">
+                <nav id="patch-crumbs" aria-label="Subpatcher path" hidden></nav>
+                <div id="patch-stage"></div>
+                <section id="patch-editor" role="dialog" aria-modal="false" aria-labelledby="patch-editor-title" hidden>
+                    <header>
+                        <span id="patch-editor-title"></span>
+                        <a id="patch-editor-github" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+                        <button type="button" id="patch-editor-close" aria-label="Close the editor">&times;</button>
+                    </header>
+                    <div id="patch-editor-body" tabindex="0"><pre id="patch-editor-code"></pre></div>
+                </section>
+            </div>
             <p id="patch-status" role="status"></p>
 
-            <a id="patch-github-link" class="repo-button" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+            <div class="patch-actions">
+                <button type="button" id="patch-download" class="repo-button" disabled>Download patch</button>
+                <a id="patch-zip" class="repo-button" hidden>Download project (.zip)</a>
+                <a id="patch-github-link" class="repo-button" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+            </div>
         </div>
     </div>
 
     <script src="/assets/maxpat-svg.js"></script>
     <script src="/assets/maxpat-viewer.js"></script>
+    <script src="/assets/maxpat-code.js"></script>
     <script>
         (function() {
             function initMaxPatches() {
@@ -665,13 +836,45 @@ title: Max
                 const backButton = wrapper.querySelector('#patch-back');
                 const viewButtons = [...wrapper.querySelectorAll('.patch-toolbar [data-view]')];
                 const patchStatus = wrapper.querySelector('#patch-status');
+                const crumbs = wrapper.querySelector('#patch-crumbs');
+                let depth = 0;          // how many patchers deep the viewer is
+                let followingHistory = false; // set while popstate drives the viewer
                 const githubLink = wrapper.querySelector('#patch-github-link');
+                const downloadButton = wrapper.querySelector('#patch-download');
+                let shownPath = null; // the file picked in the patch list
+                const zipLink = wrapper.querySelector('#patch-zip');
+
+                // Offers the whole repo as a zip when the patch needs more than
+                // its own file: a Max project, or abstractions and media it uses.
+                function showZip(repo, deps) {
+                    const needed = repo.isProject || deps.length > 0;
+                    zipLink.hidden = !needed;
+                    if (!needed) return;
+                    zipLink.href = repo.zipUrl;
+                    zipLink.title = repo.isProject
+                        ? 'The whole Max project, with everything its patches use'
+                        : 'The whole repository, with what this patch uses: ' +
+                          deps.map(d => d.split('/').pop()).slice(0, 8).join(', ') + (deps.length > 8 ? ', ...' : '');
+                }
                 let currentRepo = null; // MaxpatViewer.repo() for the open modal
                 let modalRequest = 0;   // drops results from a modal closed or replaced since
 
                 const viewer = MaxpatViewer.create(wrapper.querySelector('#patch-stage'), {
+                    onOpenFile(f) { openEditor(f); },
                     onChange(st) {
+                        closeEditor();
                         backButton.disabled = !st.canGoBack;
+                        // Opening a subpatcher adds a history entry, so the
+                        // browser's (or phone's) Back steps out of it.
+                        if (st.names.length > depth && depth > 0 && !followingHistory) {
+                            history.pushState({ patchDepth: st.names.length }, '', window.location.href);
+                        }
+                        // A new patch opened over a subpatcher: this entry is its top now.
+                        if (st.names.length < depth && !followingHistory && history.state && history.state.patchDepth) {
+                            history.replaceState({ patchDepth: st.names.length }, '', window.location.href);
+                        }
+                        depth = st.names.length;
+                        showCrumbs(st.names);
                         viewButtons.forEach(b => {
                             b.setAttribute('aria-pressed', String(b.dataset.view === st.view));
                             b.disabled = b.dataset.view === 'presentation' && !st.canPresent;
@@ -682,7 +885,132 @@ title: Max
                     }
                 });
 
-                backButton.addEventListener('click', () => viewer.back());
+                // ----- Max-style code editor for scripts and text files -----
+                const editor = wrapper.querySelector('#patch-editor');
+                const editorTitle = wrapper.querySelector('#patch-editor-title');
+                const editorCode = wrapper.querySelector('#patch-editor-code');
+                const editorBody = wrapper.querySelector('#patch-editor-body');
+                const editorGithub = wrapper.querySelector('#patch-editor-github');
+                let editorRequest = 0;
+
+                function fillEditor(text, lang) {
+                    const lines = MaxpatCode.highlight(text, lang);
+                    editorCode.innerHTML = lines.map((html, i) => '<span class="ln">' + (i + 1) + '</span>' + html).join('\n');
+                }
+
+                // f: { name } for a file in the repo, or { code, title } for a codebox.
+                async function openEditor(f) {
+                    const mine = ++editorRequest;
+                    editor.hidden = false;
+                    editorBody.scrollTop = editorBody.scrollLeft = 0;
+                    editorGithub.hidden = true;
+                    if (f.code != null) {
+                        editorTitle.textContent = f.title;
+                        // Codeboxes hold JavaScript, GLSL-like gen code or coll data.
+                        fillEditor(f.code, f.title === 'coll.codebox' ? 'text' : 'c');
+                    } else {
+                        editorTitle.textContent = f.name;
+                        editorCode.innerHTML = '<div id="patch-editor-note">Loading ' + f.name.replace(/[<&]/g, '') + '...</div>';
+                        const repo = currentRepo, path = repo && repo.pathOf(f.name);
+                        if (!path) { editorCode.innerHTML = '<div id="patch-editor-note">This file is not in the repository.</div>'; return; }
+                        editorGithub.href = repo.githubUrl(path);
+                        editorGithub.hidden = false;
+                        try {
+                            const text = await repo.fetchText(path);
+                            if (mine !== editorRequest) return;
+                            fillEditor(text, MaxpatCode.langOf(f.name));
+                        } catch (err) {
+                            console.error(err);
+                            if (mine === editorRequest) editorCode.innerHTML = '<div id="patch-editor-note">Could not load this file: ' +
+                                String(err.message).replace(/[<&]/g, '') + '</div>';
+                        }
+                    }
+                    editorBody.focus({ preventScroll: true });
+                }
+
+                function closeEditor() {
+                    if (editor.hidden) return false;
+                    editorRequest++;
+                    editor.hidden = true;
+                    editorCode.textContent = '';
+                    return true;
+                }
+                wrapper.querySelector('#patch-editor-close').addEventListener('click', closeEditor);
+                // Keep drags and wheel zooms in the editor from moving the patch below.
+                ['pointerdown', 'wheel', 'keydown'].forEach(type =>
+                    editor.addEventListener(type, e => { if (e.key !== 'Escape') e.stopPropagation(); }));
+
+                // The path over the patch: Back, then each level to jump to.
+                function showCrumbs(names) {
+                    crumbs.textContent = '';
+                    crumbs.hidden = names.length < 2;
+                    if (crumbs.hidden) return;
+                    const back = document.createElement('button');
+                    back.type = 'button';
+                    back.className = 'crumb-back';
+                    back.textContent = '\u2190 Back';
+                    back.title = 'Back to ' + names[names.length - 2] + ' (Esc)';
+                    back.addEventListener('click', () => goUp(names.length - 1));
+                    crumbs.append(back);
+                    names.forEach((name, i) => {
+                        if (i) {
+                            const sep = document.createElement('span');
+                            sep.className = 'crumb-sep';
+                            sep.textContent = '\u203a';
+                            sep.setAttribute('aria-hidden', 'true');
+                            crumbs.append(sep);
+                        }
+                        const here = i === names.length - 1;
+                        const el = document.createElement(here ? 'span' : 'button');
+                        el.textContent = name;
+                        el.title = name;
+                        if (here) {
+                            el.className = 'crumb-here';
+                            el.setAttribute('aria-current', 'location');
+                        } else {
+                            el.type = 'button';
+                            el.addEventListener('click', () => goUp(i + 1));
+                        }
+                        crumbs.append(el);
+                    });
+                }
+
+                // Steps out to the given level (1 is the patch itself). The
+                // history entries for the levels left are walked back too, so
+                // the browser's Back and this stay in step.
+                function goUp(level) {
+                    const entry = (history.state && history.state.patchDepth) || 1;
+                    if (entry > level && entry === depth) history.go(level - entry);
+                    else viewer.goTo(level);
+                }
+
+                backButton.addEventListener('click', () => goUp(depth - 1));
+
+                // Saves the patch file picked in the list. GitHub's files are on
+                // another origin, where a link's download attribute is ignored,
+                // so it is fetched and saved from a local blob.
+                downloadButton.addEventListener('click', async () => {
+                    if (!currentRepo || !shownPath) return;
+                    const repo = currentRepo, path = shownPath, name = path.split('/').pop();
+                    downloadButton.disabled = true;
+                    downloadButton.textContent = 'Downloading...';
+                    try {
+                        const url = URL.createObjectURL(await repo.fetchFile(path));
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = name;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 10000);
+                        downloadButton.textContent = 'Download patch';
+                    } catch (err) {
+                        console.error(err);
+                        downloadButton.textContent = 'Download failed, try again';
+                    } finally {
+                        if (repo === currentRepo) downloadButton.disabled = false;
+                    }
+                });
                 viewButtons.forEach(b => b.addEventListener('click', () => viewer.setView(b.dataset.view)));
                 wrapper.querySelectorAll('.patch-toolbar [data-zoom]').forEach(b =>
                     b.addEventListener('click', () => viewer.zoom(Number(b.dataset.zoom))));
@@ -763,10 +1091,14 @@ title: Max
                     if (!currentRepo || !path) return;
                     patchStatus.textContent = 'Loading ' + path.split('/').pop() + '...';
                     githubLink.href = currentRepo.githubUrl(path);
+                    shownPath = path;
+                    downloadButton.disabled = false;
+                    downloadButton.title = 'Download ' + path.split('/').pop();
                     try {
                         const loaded = await currentRepo.load(path);
                         if (mine !== modalRequest) return;
                         viewer.open(loaded.patcher, path.split('/').pop(), loaded);
+                        showZip(currentRepo, currentRepo.dependenciesOf(path, loaded));
                     } catch (err) {
                         console.error(err);
                         if (mine === modalRequest) patchStatus.textContent = 'Could not draw this patch: ' + err.message;
@@ -778,6 +1110,7 @@ title: Max
                         const found = await MaxpatViewer.repo('cju-media', repo.name, repo.default_branch);
                         if (mine !== modalRequest) return;
                         currentRepo = found;
+                        showZip(found, []);
                         if (!found.patches.length) {
                             patchStatus.textContent = 'No Max patches in this repository to draw.';
                             return;
@@ -805,9 +1138,14 @@ title: Max
                     currentRepo = null;
                     modalTitle.textContent = repo.name.replace(/[-_]/g, ' ');
                     githubLink.href = repo.html_url;
+                    shownPath = null;
+                    downloadButton.disabled = true;
+                    downloadButton.textContent = 'Download patch';
+                    downloadButton.removeAttribute('title');
+                    zipLink.hidden = true;
                     fileSelect.hidden = true;
                     fileSelect.innerHTML = '';
-                    viewer.clear();
+                    viewer.clear(); depth = 0; showCrumbs([]);
                     backButton.disabled = true;
                     viewButtons.forEach(b => { b.setAttribute('aria-pressed', 'false'); b.disabled = true; });
                     patchStatus.textContent = 'Looking for patches...';
@@ -826,7 +1164,7 @@ title: Max
                     modalRequest++;
                     modal.style.display = 'none';
                     document.body.style.overflow = '';
-                    viewer.clear();
+                    viewer.clear(); depth = 0; showCrumbs([]);
                     if (window.location.hash) {
                         history.replaceState(null, '', window.location.pathname + window.location.search);
                     }
@@ -835,11 +1173,22 @@ title: Max
                 modal.querySelector('#patch-modal-close').addEventListener('click', closePatchModal);
                 modal.addEventListener('click', (e) => { if (e.target === modal) closePatchModal(); });
                 document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && modal.style.display === 'flex') closePatchModal();
+                    if (e.key !== 'Escape' || modal.style.display !== 'flex') return;
+                    // Escape closes the editor, then steps out of a subpatcher,
+                    // then closes the modal.
+                    if (closeEditor()) return;
+                    if (depth > 1) goUp(depth - 1);
+                    else closePatchModal();
                 });
                 // The browser's Back button closes the modal it opened.
                 window.addEventListener('popstate', () => {
-                    if (!window.location.hash && modal.style.display === 'flex') closePatchModal();
+                    if (modal.style.display !== 'flex') return;
+                    if (!window.location.hash) { closePatchModal(); return; }
+                    // Back (or Forward) across subpatcher entries.
+                    const level = (history.state && history.state.patchDepth) || 1;
+                    followingHistory = true;
+                    viewer.goTo(level);
+                    followingHistory = false;
                 });
 
                 // Fetch GitHub Repos (Fetch ALL user repos then filter)
