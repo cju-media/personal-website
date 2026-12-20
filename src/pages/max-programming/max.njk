@@ -209,6 +209,162 @@ title: Max
             text-align: center;
             grid-column: 1 / -1; /* Span all columns */
         }
+
+        /* Patch Modal: README up top, the patch drawn below it */
+        #max-patches-page-wrapper #patch-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        #max-patches-page-wrapper #patch-modal-content {
+            background: #222;
+            color: #ddd;
+            width: 92%;
+            max-width: 1200px;
+            max-height: 92vh;
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        #max-patches-page-wrapper #patch-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        #max-patches-page-wrapper #patch-modal-title {
+            margin: 0;
+            padding: 0 30px;
+            color: #d3d3d3;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 2rem;
+            overflow-wrap: anywhere;
+        }
+
+        #max-patches-page-wrapper #patch-modal-text {
+            background: #333;
+            padding: 20px;
+            border-radius: 5px;
+            font-family: sans-serif;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        #max-patches-page-wrapper #patch-modal-text .patch-description {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        #max-patches-page-wrapper #patch-modal-text h1,
+        #max-patches-page-wrapper #patch-modal-text h2,
+        #max-patches-page-wrapper #patch-modal-text h3 {
+            color: #fff;
+            line-height: 1.25;
+        }
+
+        #max-patches-page-wrapper #patch-modal-text a { color: #4da6ff; text-decoration: none; }
+        #max-patches-page-wrapper #patch-modal-text a:hover { text-decoration: underline; }
+        #max-patches-page-wrapper #patch-modal-text img { max-width: 100%; height: auto; }
+        #max-patches-page-wrapper #patch-modal-text pre,
+        #max-patches-page-wrapper #patch-modal-text code {
+            background: #262626;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        #max-patches-page-wrapper #patch-modal-text pre { padding: 10px; overflow-x: auto; }
+        #max-patches-page-wrapper #patch-modal-text .muted {
+            color: #999;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        #max-patches-page-wrapper .patch-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #max-patches-page-wrapper .patch-toolbar select,
+        #max-patches-page-wrapper .patch-toolbar button {
+            min-height: 36px;
+            padding: 6px 12px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            background: #2b2b2b;
+            color: #ddd;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        #max-patches-page-wrapper .patch-toolbar button:hover:not(:disabled) { background: #3a3a3a; }
+        #max-patches-page-wrapper .patch-toolbar button:disabled { opacity: 0.4; cursor: default; }
+        #max-patches-page-wrapper .patch-toolbar button[aria-pressed="true"],
+        #max-patches-page-wrapper .patch-toolbar button[aria-pressed="true"]:hover:not(:disabled) {
+            background: #ddd;
+            color: #222;
+            border-color: #ddd;
+        }
+        #max-patches-page-wrapper .patch-toolbar .spacer { flex: 1; }
+
+        #max-patches-page-wrapper #patch-stage {
+            height: 65vh;
+            min-height: 320px;
+            overflow: hidden;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #3c3c3c;
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            flex-shrink: 0;
+        }
+        #max-patches-page-wrapper #patch-stage > svg { display: block; width: 100%; height: 100%; }
+        #max-patches-page-wrapper #patch-stage [data-sub] { cursor: pointer; }
+        #max-patches-page-wrapper #patch-stage .mp-sub { opacity: 0.45; }
+        #max-patches-page-wrapper #patch-stage [data-sub]:hover .mp-sub,
+        #max-patches-page-wrapper #patch-stage [data-sub]:focus .mp-sub { opacity: 1; }
+        #max-patches-page-wrapper #patch-status {
+            margin: -10px 0 0;
+            min-height: 1.4em;
+            color: #999;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            #max-patches-page-wrapper #patch-modal-content {
+                width: 96%;
+                padding: 20px 14px;
+            }
+            #max-patches-page-wrapper #patch-modal-title { font-size: 1.4rem; }
+            #max-patches-page-wrapper .patch-toolbar .spacer { display: none; }
+            #max-patches-page-wrapper #patch-stage { height: 55vh; }
+        }
     </style>
 
     <div class="text-block1">
@@ -262,6 +418,33 @@ title: Max
         </div>
     </div>
 
+    <!-- Patch Modal -->
+    <div id="patch-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="patch-modal-title">
+        <div id="patch-modal-content">
+            <button id="patch-modal-close" aria-label="Close">&times;</button>
+            <h2 id="patch-modal-title">Patch</h2>
+
+            <div id="patch-modal-text"></div>
+
+            <div class="patch-toolbar">
+                <select id="patch-file" aria-label="Patch file" hidden></select>
+                <button type="button" id="patch-back" disabled>Back</button>
+                <button type="button" data-view="presentation" aria-pressed="false">Presentation</button>
+                <button type="button" data-view="patching" aria-pressed="false">Patching</button>
+                <span class="spacer"></span>
+                <button type="button" data-zoom="1.4" aria-label="Zoom out">&minus;</button>
+                <button type="button" data-zoom="0.714" aria-label="Zoom in">+</button>
+                <button type="button" id="patch-fit">Fit</button>
+            </div>
+            <div id="patch-stage"></div>
+            <p id="patch-status" role="status"></p>
+
+            <a id="patch-github-link" class="repo-button" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+        </div>
+    </div>
+
+    <script src="/assets/maxpat-svg.js"></script>
+    <script src="/assets/maxpat-viewer.js"></script>
     <script>
         (function() {
             function initMaxPatches() {
@@ -462,9 +645,202 @@ title: Max
                             chars.forEach(span => Glitch.stop(span));
                         });
 
+                        // Open the modal; a middle- or cmd-click still goes to GitHub.
+                        link.addEventListener('click', (e) => {
+                            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+                            e.preventDefault();
+                            openPatchModal(repo);
+                        });
+
                         repoListContainer.appendChild(link);
                     });
                 }
+
+                // --- Patch Modal ---
+
+                const modal = wrapper.querySelector('#patch-modal-overlay');
+                const modalTitle = wrapper.querySelector('#patch-modal-title');
+                const modalText = wrapper.querySelector('#patch-modal-text');
+                const fileSelect = wrapper.querySelector('#patch-file');
+                const backButton = wrapper.querySelector('#patch-back');
+                const viewButtons = [...wrapper.querySelectorAll('.patch-toolbar [data-view]')];
+                const patchStatus = wrapper.querySelector('#patch-status');
+                const githubLink = wrapper.querySelector('#patch-github-link');
+                let currentRepo = null; // MaxpatViewer.repo() for the open modal
+                let modalRequest = 0;   // drops results from a modal closed or replaced since
+
+                const viewer = MaxpatViewer.create(wrapper.querySelector('#patch-stage'), {
+                    onChange(st) {
+                        backButton.disabled = !st.canGoBack;
+                        viewButtons.forEach(b => {
+                            b.setAttribute('aria-pressed', String(b.dataset.view === st.view));
+                            b.disabled = b.dataset.view === 'presentation' && !st.canPresent;
+                        });
+                        patchStatus.textContent = st.names.join(' \u203a ') +
+                            (st.hasSubs ? ' \u00b7 click a gold outline to open it' : '') +
+                            ' \u00b7 drag to pan, pinch or ctrl+scroll to zoom';
+                    }
+                });
+
+                backButton.addEventListener('click', () => viewer.back());
+                viewButtons.forEach(b => b.addEventListener('click', () => viewer.setView(b.dataset.view)));
+                wrapper.querySelectorAll('.patch-toolbar [data-zoom]').forEach(b =>
+                    b.addEventListener('click', () => viewer.zoom(Number(b.dataset.zoom))));
+                wrapper.querySelector('#patch-fit').addEventListener('click', () => viewer.fit());
+                fileSelect.addEventListener('change', () => showPatch(fileSelect.value, modalRequest));
+
+                function loadMarked() {
+                    if (window.marked) return Promise.resolve();
+                    return new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+                        script.onload = resolve;
+                        script.onerror = reject;
+                        document.head.appendChild(script);
+                    });
+                }
+
+                // README links and images are often relative to the repo.
+                function absolutize(container, repo) {
+                    const base = `https://github.com/${repo.full_name}/blob/${repo.default_branch}/`;
+                    const rawBase = `https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/`;
+                    const isRelative = (u) => u && !/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(u);
+                    container.querySelectorAll('img[src]').forEach(img => {
+                        const src = img.getAttribute('src');
+                        if (isRelative(src)) img.src = rawBase + src.replace(/^\.?\//, '');
+                        img.loading = 'lazy';
+                    });
+                    container.querySelectorAll('a[href]').forEach(a => {
+                        const href = a.getAttribute('href');
+                        if (isRelative(href)) a.href = base + href.replace(/^\.?\//, '');
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                    });
+                    // READMEs are the author's own, but keep page scripts out regardless.
+                    container.querySelectorAll('script, style').forEach(el => el.remove());
+                    container.querySelectorAll('*').forEach(el => {
+                        [...el.attributes].forEach(at => { if (/^on/i.test(at.name)) el.removeAttribute(at.name); });
+                    });
+                }
+
+                async function showReadme(repo, mine) {
+                    const description = repo.description
+                        ? `<p class="patch-description"></p>` : '';
+                    modalText.innerHTML = description + '<div class="readme"><div class="muted">Loading README...</div></div>';
+                    if (repo.description) modalText.querySelector('.patch-description').textContent = repo.description;
+                    const readmeBox = modalText.querySelector('.readme');
+                    try {
+                        // Most repos use README.md; the API finds other spellings.
+                        let res = await fetch(`https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/README.md`);
+                        if (!res.ok) {
+                            res = await fetch(`https://api.github.com/repos/${repo.full_name}/readme`,
+                                { headers: { Accept: 'application/vnd.github.raw' } });
+                        }
+                        if (mine !== modalRequest) return;
+                        if (!res.ok) {
+                            readmeBox.innerHTML = repo.description ? '' : '<div class="muted">No README for this patch.</div>';
+                            return;
+                        }
+                        const md = await res.text();
+                        await loadMarked();
+                        if (mine !== modalRequest) return;
+                        readmeBox.innerHTML = marked.parse(md);
+                        // The modal already shows the repo name as its title.
+                        const first = readmeBox.firstElementChild;
+                        if (first && /^H[12]$/.test(first.tagName) &&
+                            first.textContent.trim().toLowerCase().replace(/[-_\s]/g, '') ===
+                            repo.name.toLowerCase().replace(/[-_\s]/g, '')) first.remove();
+                        absolutize(readmeBox, repo);
+                    } catch (err) {
+                        console.error(err);
+                        if (mine === modalRequest) {
+                            readmeBox.innerHTML = repo.description ? '' : '<div class="muted">Could not load the README.</div>';
+                        }
+                    }
+                }
+
+                async function showPatch(path, mine) {
+                    if (!currentRepo || !path) return;
+                    patchStatus.textContent = 'Loading ' + path.split('/').pop() + '...';
+                    githubLink.href = currentRepo.githubUrl(path);
+                    try {
+                        const loaded = await currentRepo.load(path);
+                        if (mine !== modalRequest) return;
+                        viewer.open(loaded.patcher, path.split('/').pop(), loaded);
+                    } catch (err) {
+                        console.error(err);
+                        if (mine === modalRequest) patchStatus.textContent = 'Could not draw this patch: ' + err.message;
+                    }
+                }
+
+                async function showPatches(repo, mine) {
+                    try {
+                        const found = await MaxpatViewer.repo('cju-media', repo.name, repo.default_branch);
+                        if (mine !== modalRequest) return;
+                        currentRepo = found;
+                        if (!found.patches.length) {
+                            patchStatus.textContent = 'No Max patches in this repository to draw.';
+                            return;
+                        }
+                        const main = await found.mainPatch();
+                        if (mine !== modalRequest) return;
+                        const files = [main, ...found.patches.filter(p => p !== main)];
+                        fileSelect.innerHTML = '';
+                        files.forEach(p => {
+                            const opt = document.createElement('option');
+                            opt.value = p;
+                            opt.textContent = p;
+                            fileSelect.appendChild(opt);
+                        });
+                        fileSelect.hidden = files.length < 2;
+                        await showPatch(main, mine);
+                    } catch (err) {
+                        console.error(err);
+                        if (mine === modalRequest) patchStatus.textContent = 'Could not list the patches: ' + err.message;
+                    }
+                }
+
+                function openPatchModal(repo, options) {
+                    const mine = ++modalRequest;
+                    currentRepo = null;
+                    modalTitle.textContent = repo.name.replace(/[-_]/g, ' ');
+                    githubLink.href = repo.html_url;
+                    fileSelect.hidden = true;
+                    fileSelect.innerHTML = '';
+                    viewer.clear();
+                    backButton.disabled = true;
+                    viewButtons.forEach(b => { b.setAttribute('aria-pressed', 'false'); b.disabled = true; });
+                    patchStatus.textContent = 'Looking for patches...';
+
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                    if (!(options && options.keepHash)) history.pushState(null, '', '#' + encodeURIComponent(repo.name));
+                    modal.querySelector('#patch-modal-content').scrollTop = 0;
+                    modal.querySelector('#patch-modal-close').focus();
+
+                    showReadme(repo, mine);
+                    showPatches(repo, mine);
+                }
+
+                function closePatchModal() {
+                    modalRequest++;
+                    modal.style.display = 'none';
+                    document.body.style.overflow = '';
+                    viewer.clear();
+                    if (window.location.hash) {
+                        history.replaceState(null, '', window.location.pathname + window.location.search);
+                    }
+                }
+
+                modal.querySelector('#patch-modal-close').addEventListener('click', closePatchModal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) closePatchModal(); });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modal.style.display === 'flex') closePatchModal();
+                });
+                // The browser's Back button closes the modal it opened.
+                window.addEventListener('popstate', () => {
+                    if (!window.location.hash && modal.style.display === 'flex') closePatchModal();
+                });
 
                 // Fetch GitHub Repos (Fetch ALL user repos then filter)
                 // Using per_page=100 to get maximum items. Pagination might be needed if > 100 repos.
@@ -505,6 +881,13 @@ title: Max
                         sortRepos(allRepos);
 
                         renderRepos();
+
+                        // #repo-name in the URL opens that repo's modal
+                        if (window.location.hash) {
+                            const wanted = decodeURIComponent(window.location.hash.substring(1)).toLowerCase();
+                            const match = allRepos.find(r => r.name.toLowerCase() === wanted);
+                            if (match) openPatchModal(match, { keepHash: true });
+                        }
                     })
                     .catch(error => {
                         console.error('Error fetching Max patches:', error);
