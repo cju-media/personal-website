@@ -392,6 +392,95 @@ title: Max
             text-overflow: ellipsis;
             white-space: nowrap;
         }
+        /* Max's code editor: a window over the patch with numbered lines. */
+        #max-patches-page-wrapper #patch-editor {
+            position: absolute;
+            inset: 4% 4%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            background: #171717;
+            border: 1px solid #3c3c3c;
+            border-radius: 6px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+        #max-patches-page-wrapper #patch-editor[hidden] { display: none; }
+        #max-patches-page-wrapper #patch-editor header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 8px 6px 14px;
+            background: #202020;
+            border-bottom: 1px solid #3c3c3c;
+            font: bold 0.9rem Menlo, Monaco, Consolas, monospace;
+            color: #e5e5e5;
+        }
+        #max-patches-page-wrapper #patch-editor-title {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #max-patches-page-wrapper #patch-editor header a {
+            color: #aaa;
+            font-weight: normal;
+            font-size: 0.8rem;
+            text-decoration: none;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 3px 8px;
+        }
+        #max-patches-page-wrapper #patch-editor header a:hover { color: #fff; border-color: #ceb04a; }
+        #max-patches-page-wrapper #patch-editor-close {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 6px;
+        }
+        #max-patches-page-wrapper #patch-editor-close:hover { color: #fff; }
+        #max-patches-page-wrapper #patch-editor-body {
+            flex: 1;
+            overflow: auto;
+            cursor: text;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        #max-patches-page-wrapper #patch-editor-code {
+            margin: 0;
+            padding: 8px 0;
+            min-width: max-content;
+            font: 13px/1.55 Menlo, Monaco, Consolas, 'Courier New', monospace;
+            color: #c1c1c1;
+            tab-size: 4;
+        }
+        #max-patches-page-wrapper #patch-editor-code .ln {
+            position: sticky;
+            left: 0;
+            display: inline-block;
+            box-sizing: border-box;
+            min-width: 4.2em; /* four digits and padding */
+            padding: 0 0.9em 0 0.6em;
+            margin-right: 0.6em;
+            text-align: right;
+            color: #717171;
+            background: #202020;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #max-patches-page-wrapper #patch-editor-code .tk-kw { color: #a3b8f4; }
+        #max-patches-page-wrapper #patch-editor-code .tk-id { color: #93bed6; }
+        #max-patches-page-wrapper #patch-editor-code .tk-fn { color: #e3be7a; }
+        #max-patches-page-wrapper #patch-editor-code .tk-st { color: #f2a791; }
+        #max-patches-page-wrapper #patch-editor-code .tk-nu { color: #8fd8c8; }
+        #max-patches-page-wrapper #patch-editor-code .tk-cm { color: #96ce94; }
+        #max-patches-page-wrapper #patch-editor-code .tk-br { color: #c98dab; }
+        #max-patches-page-wrapper #patch-editor-note { color: #999; padding: 16px; font: 0.9rem monospace; }
+
         #max-patches-page-wrapper #patch-status {
             margin: -10px 0 0;
             min-height: 1.4em;
@@ -505,6 +594,14 @@ title: Max
             <div id="patch-stage-wrap">
                 <nav id="patch-crumbs" aria-label="Subpatcher path" hidden></nav>
                 <div id="patch-stage"></div>
+                <section id="patch-editor" role="dialog" aria-modal="false" aria-labelledby="patch-editor-title" hidden>
+                    <header>
+                        <span id="patch-editor-title"></span>
+                        <a id="patch-editor-github" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+                        <button type="button" id="patch-editor-close" aria-label="Close the editor">&times;</button>
+                    </header>
+                    <div id="patch-editor-body" tabindex="0"><pre id="patch-editor-code"></pre></div>
+                </section>
             </div>
             <p id="patch-status" role="status"></p>
 
@@ -518,6 +615,7 @@ title: Max
 
     <script src="/assets/maxpat-svg.js"></script>
     <script src="/assets/maxpat-viewer.js"></script>
+    <script src="/assets/maxpat-code.js"></script>
     <script>
         (function() {
             function initMaxPatches() {
@@ -762,7 +860,9 @@ title: Max
                 let modalRequest = 0;   // drops results from a modal closed or replaced since
 
                 const viewer = MaxpatViewer.create(wrapper.querySelector('#patch-stage'), {
+                    onOpenFile(f) { openEditor(f); },
                     onChange(st) {
+                        closeEditor();
                         backButton.disabled = !st.canGoBack;
                         // Opening a subpatcher adds a history entry, so the
                         // browser's (or phone's) Back steps out of it.
@@ -784,6 +884,61 @@ title: Max
                             ' \u00b7 drag to pan, pinch or ctrl+scroll to zoom';
                     }
                 });
+
+                // ----- Max-style code editor for scripts and text files -----
+                const editor = wrapper.querySelector('#patch-editor');
+                const editorTitle = wrapper.querySelector('#patch-editor-title');
+                const editorCode = wrapper.querySelector('#patch-editor-code');
+                const editorBody = wrapper.querySelector('#patch-editor-body');
+                const editorGithub = wrapper.querySelector('#patch-editor-github');
+                let editorRequest = 0;
+
+                function fillEditor(text, lang) {
+                    const lines = MaxpatCode.highlight(text, lang);
+                    editorCode.innerHTML = lines.map((html, i) => '<span class="ln">' + (i + 1) + '</span>' + html).join('\n');
+                }
+
+                // f: { name } for a file in the repo, or { code, title } for a codebox.
+                async function openEditor(f) {
+                    const mine = ++editorRequest;
+                    editor.hidden = false;
+                    editorBody.scrollTop = editorBody.scrollLeft = 0;
+                    editorGithub.hidden = true;
+                    if (f.code != null) {
+                        editorTitle.textContent = f.title;
+                        // Codeboxes hold JavaScript, GLSL-like gen code or coll data.
+                        fillEditor(f.code, f.title === 'coll.codebox' ? 'text' : 'c');
+                    } else {
+                        editorTitle.textContent = f.name;
+                        editorCode.innerHTML = '<div id="patch-editor-note">Loading ' + f.name.replace(/[<&]/g, '') + '...</div>';
+                        const repo = currentRepo, path = repo && repo.pathOf(f.name);
+                        if (!path) { editorCode.innerHTML = '<div id="patch-editor-note">This file is not in the repository.</div>'; return; }
+                        editorGithub.href = repo.githubUrl(path);
+                        editorGithub.hidden = false;
+                        try {
+                            const text = await repo.fetchText(path);
+                            if (mine !== editorRequest) return;
+                            fillEditor(text, MaxpatCode.langOf(f.name));
+                        } catch (err) {
+                            console.error(err);
+                            if (mine === editorRequest) editorCode.innerHTML = '<div id="patch-editor-note">Could not load this file: ' +
+                                String(err.message).replace(/[<&]/g, '') + '</div>';
+                        }
+                    }
+                    editorBody.focus({ preventScroll: true });
+                }
+
+                function closeEditor() {
+                    if (editor.hidden) return false;
+                    editorRequest++;
+                    editor.hidden = true;
+                    editorCode.textContent = '';
+                    return true;
+                }
+                wrapper.querySelector('#patch-editor-close').addEventListener('click', closeEditor);
+                // Keep drags and wheel zooms in the editor from moving the patch below.
+                ['pointerdown', 'wheel', 'keydown'].forEach(type =>
+                    editor.addEventListener(type, e => { if (e.key !== 'Escape') e.stopPropagation(); }));
 
                 // The path over the patch: Back, then each level to jump to.
                 function showCrumbs(names) {
@@ -1019,7 +1174,9 @@ title: Max
                 modal.addEventListener('click', (e) => { if (e.target === modal) closePatchModal(); });
                 document.addEventListener('keydown', (e) => {
                     if (e.key !== 'Escape' || modal.style.display !== 'flex') return;
-                    // Escape steps out of a subpatcher before it closes the modal.
+                    // Escape closes the editor, then steps out of a subpatcher,
+                    // then closes the modal.
+                    if (closeEditor()) return;
                     if (depth > 1) goUp(depth - 1);
                     else closePatchModal();
                 });

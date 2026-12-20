@@ -976,6 +976,36 @@
     return isPatcher(found) ? found : null;
   }
 
+  // Text files objects load: scripts, coll and text data, shaders, gen code.
+  var TEXT_FILE = /\.(js|mjs|cjs|ts|txt|json|jxs|glsl|vert|frag|vs|fs|genexpr|xml|csv|tsv|py|lua|md)$/i;
+  var SCRIPT_OBJECT = { js: 1, v8: 1, jsui: 1, 'node.script': 1, 'v8ui': 1 };
+  var CODEBOX = { codebox: 1, 'coll.codebox': 1, 'jit.gl.pix.codebox': 1, 'gen.codebox~': 1, 'v8.codebox': 1 };
+
+  // The text a box opens, if any: { code, title } for a codebox, whose code
+  // is saved in the patch, or { name } for a script or data file in the repo
+  // (options.file(name) says whether the repo has it).
+  function fileOf(b, options) {
+    var o = options || opts;
+    if (!b) return null;
+    if (CODEBOX[b.maxclass] && typeof b.code === 'string' && b.code.trim()) {
+      return { code: b.code, title: b.maxclass };
+    }
+    if (typeof o.file !== 'function') return null;
+    var names = [];
+    if ((b.maxclass === 'jsui' || b.maxclass === 'v8ui') && typeof b.filename === 'string') names.push(b.filename);
+    if (b.maxclass === 'newobj' && typeof b.text === 'string') {
+      var t = b.text.trim().split(/\s+/);
+      if (SCRIPT_OBJECT[t[0]] && t[1]) names.push(/\.\w+$/.test(t[1]) ? t[1] : t[1] + '.js');
+      t.slice(1).forEach(function (tok) { if (TEXT_FILE.test(tok)) names.push(tok); });
+      if ((t[0] === 'coll' || t[0] === 'text') && t[1]) names.push(t[1]); // names without an extension
+    }
+    for (var i = 0; i < names.length; i++) {
+      var base = baseName(names[i].replace(/^["']|["'],?$/g, ''));
+      if (base && o.file(base)) return { name: base };
+    }
+    return null;
+  }
+
   function ioletX(r, index, count) {
     if (count < 2) return r[0] + Math.min(IOLET_INSET, r[2] / 2);
     var inset = Math.min(IOLET_INSET, r[2] / 4);
@@ -1215,6 +1245,13 @@
         return '<g data-sub="' + item.index + '" tabindex="0" role="button" aria-label="Open ' +
           esc(title) + '"><title>Open ' + esc(title) + '</title>' + out + '</g>';
       }
+      var file = !nested && fileOf(b);
+      if (file) {
+        var what = file.name || file.title;
+        out += rect(r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, 'none', 'class="mp-sub" rx="4" ' + stroke(C.accent, 1.5));
+        return '<g data-file="' + item.index + '" tabindex="0" role="button" aria-label="Open ' +
+          esc(what) + '"><title>Open ' + esc(what) + '</title>' + out + '</g>';
+      }
       return '<g>' + out + '</g>';
     }
 
@@ -1264,6 +1301,7 @@
   var api = {
     render: render, hasPresentation: hasPresentation, themeOf: themeOf,
     subpatcherOf: function (b, options) { return subpatcherOf(b, options || {}); },
+    fileOf: function (b, options) { return fileOf(b, options || {}); },
     themes: MAX_THEMES
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
