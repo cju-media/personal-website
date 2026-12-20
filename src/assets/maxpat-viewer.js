@@ -2,7 +2,7 @@
  *
  *   const viewer = MaxpatViewer.create(stageElement, { onChange(state) {} });
  *   viewer.open(patcher, name, { images, patchers, theme });
- *   viewer.setView('presentation' | 'patching'); viewer.back();
+ *   viewer.setView('presentation' | 'patching'); viewer.back(); viewer.goTo(level);
  *   viewer.zoom(factor); viewer.fit();
  *
  * Drag pans; pinch or ctrl/cmd + wheel zooms; clicking a gold-outlined box
@@ -323,6 +323,13 @@
       back() {
         if (trail.length < 2) return;
         trail.pop();
+        show();
+      },
+      // Returns to the level'th patcher in the trail (1 is the top one).
+      goTo(level) {
+        const keep = Math.max(1, Math.min(trail.length, Math.floor(level)));
+        if (keep === trail.length) return;
+        trail.length = keep;
         show();
       },
       zoom: (f) => zoom(f),
