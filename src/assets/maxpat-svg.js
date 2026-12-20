@@ -20,33 +20,233 @@
 (function (root) {
   'use strict';
 
-  // Each theme stands in for Max's default style of that era. Patch files
-  // omit any color left at its default, so these fill every gap.
-  var THEMES = {
-    // Max 8 / Max 9: dark canvas, dark object boxes with a hairline edge,
-    // grey-green message boxes, light text.
-    dark: {
-      canvas: '#3c3c3c', box: '#333333', edge: '#595959', text: '#eeeeee',
-      message: '#4a4f4d', messageEdge: '#676c6a', messageText: '#eeeeee',
-      comment: '#eeeeee', ink: '#eeeeee', field: '#2a2a2a', fieldText: '#eeeeee',
-      line: '#6b6b6b', dim: '#5c5c5c', label: '#a8a8a8', accent: '#ceb04a',
-      element: '#595959', active: '#5fb0e0', iolet: '#8a8a8a', panel: '#4d4d4d',
-      bubble: '#d9d9d9', bubbleText: '#202020',
-      cord: '#a5a5a5', cordShadow: 'rgba(0,0,0,0.35)',
-      signal: '#c3cf4a', matrix: '#5fb86a', texture: '#5ea6d6', stripe: 'rgba(30,32,24,0.75)'
+  // Max's own default themes, copied from the "styledefaults" and color
+  // tables of C74/interfaces/themes/default.maxtheme in Max 9.0.5 and Max
+  // 8.5.3, and max7.maxtheme. Patch files omit any value left at these.
+  var MAX_THEMES = {
+    "max9": {
+      "bgcolor": "#202020",
+      "color": "#9ebef3",
+      "elementcolor": "#383838",
+      "accentcolor": "#757575",
+      "selectioncolor": "#ebb554",
+      "textcolor": "#d9d9d9",
+      "darkcolor": "#000000",
+      "textcolor_inverse": "#e6e6e6",
+      "lightcolor": "#ebeaee",
+      "patchlinecolor": "#727272",
+      "clearcolor": "rgba(255,255,255,0.0)",
+      "locked_bgcolor": "#3c3c3c",
+      "bubble_outlinecolor": "#d9d9d9",
+      "bubble_bgcolor": "#3c3c3c",
+      "stripecolor": "#2c2c2c",
+      "editing_bgcolor": "#3c3c3c",
+      "syntax_objectcolor": "#f4c373",
+      "syntax_attributecolor": "#93beff",
+      "syntax_attrargcolor": "#fcc5b8",
+      "syntax_objargcolor": "#e6e6e6",
+      "bgfillcolor_type": "gradient",
+      "bgfillcolor_color1": "#2c2c2c",
+      "bgfillcolor_color2": "#2c2c2c",
+      "bgfillcolor_color": "#2c2c2c",
+      "bgfillcolor_angle": 270.0,
+      "bgfillcolor_proportion": 0.39,
+      "live_control_bg": "#434343",
+      "live_control_fg": "#d9d9d9",
+      "live_control_fg_on": "#141414",
+      "live_control_fg_off": "#d9d9d9",
+      "live_control_fg_zombie": "#939393",
+      "live_control_fill_handle": "#939393",
+      "live_control_selection": "#e6a60d",
+      "live_control_text_bg": "#3c3c3c",
+      "live_contrast_frame": "#191919",
+      "live_dial_fg": "#939393",
+      "live_dial_needle": "#d9d9d9",
+      "live_dial_triangle": "#d9d9d9",
+      "live_focus_frame": "#727272",
+      "live_lcd_bg": "#141414",
+      "live_lcd_control_fg": "#eec586",
+      "live_lcd_frame": "#2c2c2c",
+      "live_led_bg": "#424242",
+      "live_meter_bg": "#141414",
+      "live_numbox_triangle": "#9ebef3",
+      "live_surface_bg": "#474747",
+      "live_surface_frame": "#b5b5b5",
+      "live_value_arc": "#98b8ed",
+      "live_value_bar": "#98b8ed",
+      "live_selection": "#456898",
+      "patcher_io_unconnected": "#a9a9a9",
+      "patcher_io_connected_outside": "#383838",
+      "patcher_io_connected_inside": "#454545",
+      "comment_outline": "#535353",
+      "mp_look": "max9"
     },
-    // Max 7: light grey canvas, dark object boxes, pale message boxes.
-    light: {
-      canvas: '#e6e6e6', box: '#333333', edge: '#333333', text: '#ffffff',
-      message: '#dadada', messageEdge: '#8a8a8a', messageText: '#111111',
-      comment: '#111111', ink: '#111111', field: '#f4f4f4', fieldText: '#111111',
-      line: '#8a8a8a', dim: '#5c5c5c', label: '#a8a8a8', accent: '#ceb04a',
-      element: '#8a8a8a', active: '#3a8fc4', iolet: '#5c5c5c', panel: '#c8c8c8',
-      bubble: '#f7f7f7', bubbleText: '#111111',
-      cord: '#777777', cordShadow: 'rgba(0,0,0,0.12)',
-      signal: '#b5a21c', matrix: '#3f9a4c', texture: '#3a78b5', stripe: 'rgba(255,255,255,0.55)'
+    "max8": {
+      "bgcolor": "#333333",
+      "color": "#cee5e8",
+      "elementcolor": "#595959",
+      "accentcolor": "#808080",
+      "selectioncolor": "#eded5a",
+      "textcolor": "#212121",
+      "textcolor_inverse": "#f7f7f7",
+      "patchlinecolor": "#b3b3b3",
+      "clearcolor": "rgba(255,255,255,0.0)",
+      "locked_bgcolor": "#e5e5e5",
+      "editing_bgcolor": "#e5e5e5",
+      "stripecolor": "#3e3e3e",
+      "darkcolor": "#000000",
+      "lightcolor": "#ebeaee",
+      "bgfillcolor_type": "gradient",
+      "bgfillcolor_color1": "#4d4d4d",
+      "bgfillcolor_color2": "#333333",
+      "bgfillcolor_color": "#333333",
+      "live_control_bg": "#a5a5a5",
+      "live_control_fg": "#000000",
+      "live_control_fg_on": "#000000",
+      "live_control_fg_off": "#000000",
+      "live_control_fg_zombie": "#696969",
+      "live_control_fill_handle": "#a5a5a5",
+      "live_control_selection": "#ffb532",
+      "live_control_text_bg": "#c3c3c3",
+      "live_contrast_frame": "#505050",
+      "live_dial_fg": "#282828",
+      "live_dial_needle": "#282828",
+      "live_dial_triangle": "#282828",
+      "live_focus_frame": "#505050",
+      "live_lcd_bg": "#282828",
+      "live_lcd_control_fg": "#ffb532",
+      "live_lcd_frame": "#505050",
+      "live_led_bg": "#5a5a5a",
+      "live_meter_bg": "#282828",
+      "live_numbox_triangle": "#6dd7ff",
+      "live_surface_bg": "#878787",
+      "live_surface_frame": "#5a5a5a",
+      "live_value_arc": "#6dd7ff",
+      "live_value_bar": "#6dd7ff",
+      "live_selection": "#c7edff",
+      "patcher_io_unconnected": "#c0c2c4",
+      "patcher_io_connected_outside": "#a6aaa9",
+      "patcher_io_connected_inside": "#000000",
+      "comment_outline": "rgba(128,128,128,0.5)"
+    },
+    "max7": {
+      "bgcolor": "#4a4f4d",
+      "color": "#cde5e8",
+      "elementcolor": "#606266",
+      "accentcolor": "#7d7f84",
+      "selectioncolor": "#d0db59",
+      "textcolor": "#000000",
+      "textcolor_inverse": "#ebeaee",
+      "patchlinecolor": "rgba(166,166,166,0.9)",
+      "clearcolor": "rgba(255,255,255,0.0)",
+      "locked_bgcolor": "#e0e0db",
+      "editing_bgcolor": "#e0e0db",
+      "stripecolor": "#545556",
+      "darkcolor": "#000000",
+      "lightcolor": "#ebeaee",
+      "bgfillcolor_type": "gradient",
+      "bgfillcolor_color1": "#606266",
+      "bgfillcolor_color2": "#4a4f4d",
+      "bgfillcolor_color": "#4a4f4d",
+      "patcher_io_unconnected": "#c0c2c4",
+      "patcher_io_connected_outside": "#a6aaa9",
+      "patcher_io_connected_inside": "#000000",
+      "comment_outline": "rgba(128,128,128,0.5)",
+      // Not a Max key: picks the Max 7 drawing in LOOKS, which Max 8's
+      // theme file only imitates.
+      "mp_look": "max7"
     }
   };
+
+  // The drawing code works in a few semantic slots; each comes from a Max
+  // style key, so a patch's own named styles can override it.
+  function slots(s) {
+    var bubble = s.bubble_bgcolor || s.lightcolor;
+    return {
+      style: s,
+      canvas: s.editing_bgcolor, canvasLocked: s.locked_bgcolor,
+      box: s.bgcolor, edge: boxBorder(s), text: s.textcolor_inverse,
+      messageEdge: boxBorder(s), messageText: s.textcolor_inverse,
+      comment: s.textcolor, ink: s.textcolor,
+      field: s.bgcolor, fieldText: s.textcolor_inverse,
+      line: s.elementcolor, dim: s.elementcolor, label: s.accentcolor,
+      element: s.elementcolor, active: s.color, selection: s.selectioncolor,
+      accent: '#ceb04a', // the site's "opens a subpatcher" ring, not a Max color
+      iolet: s.patcher_io_unconnected, ioletOn: s.patcher_io_connected_outside,
+      bubble: bubble, bubbleEdge: s.bubble_outlinecolor || 'none',
+      bubbleText: s.bubble_bgcolor ? s.textcolor : '#212121',
+      cord: s.patchlinecolor, stripe: s.stripecolor,
+      look: LOOKS[s.mp_look] || null
+    };
+  }
+
+  // Max outlines object, message and number boxes with a 1px border. The
+  // themes don't list its color, so it sits 70% of the way from the box color
+  // to the style's accentcolor, which reads as the thin, lighter
+  // edge Max draws.
+  // Max 7 and Max 9 have no outline: their boxes carry bands instead.
+  function boxBorder(s) {
+    return LOOKS[s.mp_look] ? 'none' : mix(s.bgcolor, s.accentcolor, 0.7) || 'none';
+  }
+
+  // How Max 7 and Max 9 draw boxes, iolets and cords. None of it is in a
+  // theme file; the colors were sampled from screenshots of each.
+  //   band: height of the strip along a box's top and bottom where the
+  //     inlets and outlets sit, in bandColor (null: the theme's accentcolor)
+  //   signal, signalDark: the stripes of an audio cord
+  //   hole: inside a connected inlet or outlet; hot/cold: ring of a
+  //     connected left/other inlet; outlet: ring of a connected outlet
+  //     (null: the cord's own color)
+  //   name: color of an object's name, its arguments keeping the text color
+  //   speaker: ezdac~'s loudspeaker
+  var LOOKS = {
+    max7: {
+      band: 3, bandColor: null, signal: '#d8fa8a', signalDark: '#363f22',
+      hole: '#3b3f3e', hot: '#e6a294', cold: '#e6a294', outlet: null,
+      name: null, speaker: '#c8d5d8'
+    },
+    max9: {
+      band: 4, bandColor: '#707070', signal: '#daff83', signalDark: '#363f20',
+      hole: '#404040', hot: '#ffb7a8', cold: '#a3e5f0', outlet: '#d6dd6c',
+      name: '#f4c373', speaker: '#343434'
+    }
+  };
+
+  function parseColor(c) {
+    var m;
+    if (typeof c !== 'string') return null;
+    if ((m = /^#([0-9a-f]{6})$/i.exec(c))) {
+      var n = parseInt(m[1], 16);
+      return [n >> 16 & 255, n >> 8 & 255, n & 255, 1];
+    }
+    if ((m = /^rgba?\(([^)]+)\)$/.exec(c))) {
+      var p = m[1].split(',').map(Number);
+      return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+    }
+    return null;
+  }
+
+  function mix(a, b, t) {
+    var x = parseColor(a), y = parseColor(b);
+    if (!x || !y) return null;
+    var c = [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * t); });
+    return 'rgba(' + c.join(',') + ',' + num(x[3] + (y[3] - x[3]) * t) + ')';
+  }
+
+  // Turns a style dictionary saved in a patch (Max's 0-1 color arrays) into
+  // the same form as MAX_THEMES, layered over a base theme.
+  function mergeStyle(base, saved) {
+    var out = {}, k;
+    for (k in base) out[k] = base[k];
+    for (k in saved) {
+      if (!has(saved, k)) continue;
+      var v = saved[k];
+      if (Array.isArray(v)) { var c = color(v, null); if (c) out[k] = c; }
+      else if (typeof v === 'string' || typeof v === 'number') out[k] = v;
+    }
+    return out;
+  }
+
 
   // Helvetica/Arial advance widths for ASCII 32-126, in 1/1000 em.
   var WIDTHS = [
@@ -63,7 +263,7 @@
 
   // State for the render() in progress. Nested bpatcher renders save and
   // restore it.
-  var C = THEMES.dark;
+  var C = slots(MAX_THEMES.max9);
   var opts = {};
   var defs = [];
   var uid = 0;
@@ -134,7 +334,19 @@
       if (c1 && c2) return gradient(c1, c2, num(b.bgfillcolor_angle, 270), b.bgfillcolor_proportion);
     }
     if (type === 'color' && b.bgfillcolor_color) return color(b.bgfillcolor_color, fallback);
-    return color(b.bgcolor, fallback);
+    if (b.bgcolor) return color(b.bgcolor, fallback);
+    return fallback === undefined ? styleFill() : fallback;
+  }
+
+  // The current style's bgfillcolor: what messages, umenus and panels use
+  // when the patch leaves them at the default.
+  function styleFill() {
+    var s = C.style;
+    if (s.bgfillcolor_type === 'gradient' && s.bgfillcolor_color1 && s.bgfillcolor_color2 &&
+        s.bgfillcolor_color1 !== s.bgfillcolor_color2) {
+      return gradient(s.bgfillcolor_color1, s.bgfillcolor_color2, num(s.bgfillcolor_angle, 270), s.bgfillcolor_proportion);
+    }
+    return s.bgfillcolor_color || s.bgcolor;
   }
 
   function gradient(c1, c2, angle, proportion) {
@@ -150,12 +362,15 @@
 
   // ---------- text ----------
 
+  // The enclosing patcher's default font, set per renderInto().
+  var defaultFont = { name: 'Arial', size: 12, face: 0 };
+
   function fontOf(b) {
-    var name = typeof b.fontname === 'string' ? b.fontname : 'Arial';
+    var name = typeof b.fontname === 'string' ? b.fontname : defaultFont.name;
     var mono = /mono|menlo|courier|consolas/i.test(name);
-    var face = num(b.fontface);
+    var face = b.fontface == null ? defaultFont.face : num(b.fontface);
     return {
-      size: clamp(num(b.fontsize, 12) || 12, 1, 400),
+      size: clamp(num(b.fontsize, defaultFont.size) || defaultFont.size, 1, 400),
       mono: mono,
       bold: face === 1 || face === 3 || /bold/i.test(name),
       italic: face === 2 || face === 3,
@@ -211,6 +426,11 @@
     var room = Math.max(1, r[2] - pad * 2);
     var lines = o.noWrap ? str.split('\n') : wrapTo(str, room, f, o.lines || 1);
     var lh = f.size * 1.16;
+    // o.head colors the first word of the first line (Max 9's object names).
+    function head(ln, i) {
+      var m = i === 0 && o.head && /^(\s*\S+)([\s\S]*)$/.exec(ln);
+      return m ? '<tspan fill="' + o.head + '">' + esc(m[1]) + '</tspan>' + esc(m[2]) : esc(ln);
+    }
     var limit = Math.ceil(r[3] / lh) + 1;
     var y = o.top ? pad + f.size * 0.9 : (r[3] - lines.length * lh) / 2 + f.size * 0.94;
     y = Math.max(y, f.size * 0.8);
@@ -227,7 +447,7 @@
         var over = !o.noWrap && measure(ln, f) > room;
         return '<tspan x="' + num(x) + '" y="' + num(y + i * lh) + '"' +
           (over ? ' textLength="' + num(room) + '" lengthAdjust="spacingAndGlyphs"' : '') +
-          '>' + esc(ln) + '</tspan>';
+          '>' + head(ln, i) + '</tspan>';
       }).join('') + '</text></svg>';
   }
 
@@ -301,13 +521,16 @@
       textIn(r, b.maxclass, small(11), { fill: C.dim, align: 1, pad: 2 });
   }
 
+  // scope~ and friends: the theme's box color with a light grid, the trace
+  // in the theme's highlight color (Max 7's pale blue).
   function scope(b, r) {
-    var out = rect(r[0], r[1], r[2], r[3], color(b.bgcolor, '#1e1e1e'), stroke(C.dim));
-    for (var i = 1; i < 4; i++) {
-      out += line(r[0], r[1] + r[3] * i / 4, r[0] + r[2], r[1] + r[3] * i / 4, 'rgba(255,255,255,0.08)');
-      out += line(r[0] + r[2] * i / 4, r[1], r[0] + r[2] * i / 4, r[1] + r[3], 'rgba(255,255,255,0.08)');
+    var out = rect(r[0], r[1], r[2], r[3], color(b.bgcolor, C.box));
+    var grid = color(b.gridcolor, 'rgba(255,255,255,0.16)'), n = 6;
+    for (var i = 1; i < n; i++) {
+      out += line(r[0], r[1] + r[3] * i / n, r[0] + r[2], r[1] + r[3] * i / n, grid);
+      out += line(r[0] + r[2] * i / n, r[1], r[0] + r[2] * i / n, r[1] + r[3], grid);
     }
-    return out + line(r[0], r[1] + r[3] / 2, r[0] + r[2], r[1] + r[3] / 2, color(b.fgcolor, '#79d27c'), 1.2);
+    return out + line(r[0], r[1] + r[3] / 2, r[0] + r[2], r[1] + r[3] / 2, color(b.fgcolor, C.active), 1.2);
   }
 
   function code(b, r) {
@@ -335,9 +558,9 @@
         : rect(r[0] + 2, r[1] + r[3] - 7, r[2] - 4, 5, knob, 'rx="1"'));
   }
 
-  function meter(b, r) {
+  function meter(b, r, bg) {
     var vertical = r[3] >= r[2];
-    var out = rect(r[0], r[1], r[2], r[3], color(b.bgcolor, '#1d1d1d'), stroke(C.dim));
+    var out = rect(r[0], r[1], r[2], r[3], color(b.bgcolor, bg || C.box), stroke(C.dim));
     var n = Math.max(4, Math.floor((vertical ? r[3] : r[2]) / 4));
     for (var i = 1; i < n; i++) {
       var t = i / n;
@@ -373,37 +596,52 @@
       line(cx, cy, needle[0], needle[1], color(b.needlecolor, C.text), Math.max(1, s * 0.06));
   }
 
+  // Live objects take their colors from the theme's live_* entries. Which
+  // attribute maps to which entry was read off objects saved by Max 9.
+  function L(key, fallback) { return C.style[key] || fallback || C.box; }
+
   function liveDial(b, r) {
     var f = small(clamp(num(b.fontsize, 9.5), 7, 14));
     var name = num(b.showname, 1) ? paramName(b) : '';
     var top = name ? f.size + 3 : 0, bottom = num(b.shownumber, 1) ? f.size + 3 : 0;
     var room = r[3] - top - bottom;
     var s = Math.max(6, Math.min(r[2], room)), cx = r[0] + r[2] / 2, cy = r[1] + top + room / 2;
-    var rad = s * 0.4;
-    return (name ? textIn([r[0], r[1], r[2], top], name, f, { fill: color(b.textcolor, C.label), align: 1, pad: 0 }) : '') +
-      path(arc(cx, cy, rad, -135, 135), 'none', stroke(color(b.dialcolor, C.element), s * 0.1) + ' stroke-linecap="round"') +
-      line(cx, cy, polar(cx, cy, rad, -135)[0], polar(cx, cy, rad, -135)[1], color(b.needlecolor, C.text), Math.max(1, s * 0.07)) +
-      (bottom ? textIn([r[0], r[1] + r[3] - bottom, r[2], bottom], '0', f, { fill: color(b.textcolor, C.label), align: 1, pad: 0 }) : '');
+    var rad = s * 0.4, start = polar(cx, cy, rad, -135);
+    var text = color(b.activetextcolor || b.textcolor, L('live_control_fg'));
+    return (name ? textIn([r[0], r[1], r[2], top], name, f, { fill: text, align: 1, pad: 0 }) : '') +
+      path(arc(cx, cy, rad, -135, 135), 'none', stroke(color(b.dialcolor, L('live_dial_fg')), Math.max(1.5, s * 0.09))) +
+      line(cx, cy, start[0], start[1], color(b.activeneedlecolor, L('live_dial_needle')), Math.max(1, s * 0.07)) +
+      (bottom ? textIn([r[0], r[1] + r[3] - bottom, r[2], bottom], '0', f, { fill: text, align: 1, pad: 0 }) : '');
   }
 
   function liveText(b, r) {
     var label = b.text || paramName(b) || 'Button';
-    return frame(r, color(b.bgcolor, '#5a5a5a'), color(b.bordercolor, C.edge), 2) +
-      textIn(r, label, fontOf({ fontsize: b.fontsize || 9.5, fontname: b.fontname }),
-        { fill: color(b.textcolor, C.text), align: 1, noWrap: true, pad: 2 });
+    return frame(r, color(b.activebgcolor || b.bgcolor, L('live_control_bg')),
+      color(b.bordercolor, L('live_contrast_frame')), 0) +
+      textIn(r, label, fontOf({ fontsize: b.fontsize || 9.5, fontname: b.fontname || 'Arial' }),
+        { fill: color(b.activetextcolor, L('live_control_fg')), align: 1, noWrap: true, pad: 2 });
+  }
+
+  function liveToggle(b, r) {
+    return frame(r, color(b.activebgcolor || b.bgcolor, L('live_control_bg')),
+      color(b.bordercolor, L('live_contrast_frame')), 0);
   }
 
   function liveNumbox(b, r) {
-    return frame(r, color(b.bgcolor, '#2a2a2a'), color(b.bordercolor, C.edge), 2) +
-      textIn(r, '0', fontOf({ fontsize: b.fontsize || 9.5 }), { fill: color(b.textcolor, C.text), align: 1, pad: 2 });
+    var h = Math.min(r[3] * 0.5, 7), y = r[1] + r[3] / 2;
+    return frame(r, color(b.activebgcolor, L('live_control_text_bg')), color(b.bordercolor, L('live_contrast_frame')), 0) +
+      path('M' + num(r[0] + 3) + ' ' + num(y - h / 2) + 'l' + num(h * 0.8) + ' ' + num(h / 2) + 'l' + num(-h * 0.8) + ' ' +
+        num(h / 2) + 'z', color(b.tricolor, L('live_control_fill_handle'))) +
+      textIn(r, '0', fontOf({ fontsize: b.fontsize || 9.5, fontname: b.fontname || 'Arial' }),
+        { fill: color(b.textcolor, L('live_control_fg')), align: 1, pad: 2 });
   }
 
   function liveMenu(b, r) {
     var items = paramItems(b) || [];
-    return frame(r, color(b.bgcolor, '#5a5a5a'), C.edge, 2) +
-      textIn([r[0], r[1], r[2] - 12, r[3]], items[0] || '', fontOf({ fontsize: b.fontsize || 9.5 }),
-        { fill: color(b.textcolor, C.text), noWrap: true, pad: 4 }) +
-      downArrow(r[0] + r[2] - 11, r[1] + r[3] / 2, C.label);
+    return frame(r, color(b.activebgcolor, L('live_control_text_bg')), color(b.bordercolor, L('live_contrast_frame')), 0) +
+      textIn([r[0], r[1], r[2] - 12, r[3]], items[0] || '', fontOf({ fontsize: b.fontsize || 9.5, fontname: b.fontname || 'Arial' }),
+        { fill: color(b.textcolor, L('live_control_fg')), noWrap: true, pad: 4 }) +
+      downArrow(r[0] + r[2] - 11, r[1] + r[3] / 2, color(b.tricolor, L('live_dial_triangle')));
   }
 
   function liveTab(b, r) {
@@ -411,9 +649,37 @@
     var n = Math.max(1, items.length), w = r[2] / n, out = '';
     items.forEach(function (it, i) {
       var cell = [r[0] + i * w, r[1], w, r[3]];
-      out += frame(cell, i === 0 ? color(b.activebgoncolor, C.active) : color(b.bgcolor, '#5a5a5a'), C.edge, 0) +
-        textIn(cell, it, fontOf({ fontsize: b.fontsize || 9.5 }), { fill: C.text, align: 1, noWrap: true, pad: 2 });
+      out += frame(cell, i === 0 ? color(b.activebgoncolor, L('live_control_selection')) : color(b.activebgcolor, L('live_control_bg')),
+        color(b.bordercolor, L('live_contrast_frame')), 0) +
+        textIn(cell, it, fontOf({ fontsize: b.fontsize || 9.5, fontname: b.fontname || 'Arial' }), {
+          fill: i === 0 ? color(b.activetextoncolor, L('live_control_fg_on')) : color(b.activetextcolor, L('live_control_fg')),
+          align: 1, noWrap: true, pad: 2
+        });
     });
+    return out;
+  }
+
+  function liveMeter(b, r) {
+    return meter({ bgcolor: b.slidercolor || b.bgcolor }, r, L('live_meter_bg'));
+  }
+
+  // live.gain~: its name above, a pair of meters with the 0 dB mark and a
+  // triangle slider beside them, and the value below.
+  function liveGain(b, r) {
+    var f = small(clamp(num(b.fontsize, 9.5), 7, 14));
+    var text = color(b.textcolor, L('live_control_fg', C.comment));
+    var top = num(b.showname, 1) ? f.size + 4 : 0, bottom = num(b.shownumber, 1) ? f.size + 4 : 0;
+    if (r[3] < r[2]) return liveMeter(b, r); // horizontal: keep it simple
+    var h = Math.max(4, r[3] - top - bottom), y = r[1] + top;
+    var chans = clamp(Math.round(num(b.numchannels, 2)), 1, 8);
+    var bar = Math.max(2, Math.min(5, (r[2] * 0.5) / chans - 1));
+    var x = r[0] + r[2] / 2 - (chans * (bar + 1)) / 2 - 3, out = '';
+    if (top) out += textIn([r[0], r[1], r[2], top], paramName(b) || 'live.gain~', f, { fill: text, align: 1, pad: 0, noWrap: true });
+    for (var i = 0; i < chans; i++) out += rect(x + i * (bar + 1), y, bar, h, color(b.slidercolor || b.bgcolor, L('live_meter_bg', '#000000')));
+    var zero = y + h * 6 / 76, right = x + chans * (bar + 1);
+    out += line(x - 1, zero, right, zero, L('live_control_selection', '#f5a32c'), 1) +
+      path('M' + num(right + 1) + ' ' + num(zero) + 'l6 -4v8z', L('live_control_fill_handle', '#a0a0a0'));
+    if (bottom) out += textIn([r[0], r[1] + r[3] - bottom, r[2], bottom], '0.0 dB', f, { fill: text, align: 1, pad: 0, noWrap: true });
     return out;
   }
 
@@ -509,6 +775,15 @@
 
   function ezdac(b, r) {
     var s = Math.min(r[2], r[3]), cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+    if (C.look) {
+      // Max 7 and 9 draw ezdac~ as a loudspeaker with sound waves.
+      var u = s / 20, x0 = cx - 6 * u, ink = color(b.offcolor, C.look.speaker);
+      return frame(r, color(b.bgcolor, C.box), C.edge, 0) +
+        path('M' + num(x0) + ' ' + num(cy - 2.5 * u) + 'h' + num(3 * u) + 'l' + num(4 * u) + ' ' + num(-4 * u) +
+          'v' + num(13 * u) + 'l' + num(-4 * u) + ' ' + num(-4 * u) + 'h' + num(-3 * u) + 'z', ink) +
+        path(arc(cx + 2 * u, cy, 3.5 * u, 50, 130), 'none', stroke(ink, 1.3 * u) + ' stroke-linecap="round"') +
+        path(arc(cx + 2 * u, cy, 6.5 * u, 50, 130), 'none', stroke(ink, 1.3 * u) + ' stroke-linecap="round"');
+    }
     return frame(r, color(b.bgcolor, C.box), C.edge, 3) +
       path(arc(cx, cy, s * 0.26, 35, 325), 'none', stroke(C.label, s * 0.07) + ' stroke-linecap="round"') +
       line(cx, cy - s * 0.32, cx, cy, C.label, s * 0.07);
@@ -519,17 +794,25 @@
       textIn([r[0], r[1], r[2], Math.min(r[3], 24)], b.url || 'jweb', small(10), { fill: '#666', noWrap: true });
   }
 
-  function liveToggle(b, r) {
-    return frame(r, color(b.bgcolor, '#5a5a5a'), C.edge, 2);
-  }
 
   var draw = {
     newobj: function (b, r, lines) {
+      if (C.look) {
+        // Max 7 and 9 object boxes: square, with a band along the top and
+        // bottom where the inlets and outlets sit. Max 9 colors the name.
+        var band = Math.min(C.look.band, r[3] / 4), bc = C.look.bandColor || C.label;
+        return frame(r, color(b.bgcolor, C.box), C.edge, 0) +
+          rect(r[0], r[1], r[2], band, bc) + rect(r[0], r[1] + r[3] - band, r[2], band, bc) +
+          textIn(r, b.text, fontOf(b), {
+            fill: color(b.textcolor, C.text), lines: lines,
+            head: b.textcolor ? null : C.look.name
+          });
+      }
       return frame(r, color(b.bgcolor, C.box), C.edge, 4) +
         textIn(r, b.text, fontOf(b), { fill: color(b.textcolor, C.text), lines: lines });
     },
     message: function (b, r, lines) {
-      return frame(r, fillOf(b, C.message), C.messageEdge, 6) +
+      return frame(r, fillOf(b), C.messageEdge, 6) +
         textIn(r, b.text, fontOf(b), { fill: color(b.textcolor, C.messageText), lines: lines });
     },
     comment: function (b, r, lines) {
@@ -537,7 +820,7 @@
       var bg = color(b.bgcolor, bubble ? C.bubble : 'none');
       var out = '';
       if (bubble) {
-        out += frame(r, bg, 'none', 7);
+        out += frame(r, bg, b.bubble_outlinecolor ? color(b.bubble_outlinecolor, C.bubbleEdge) : C.bubbleEdge, 7);
         // The point of the speech bubble: bubbleside 0 top, 1 left, 2 bottom, 3 right.
         var side = num(b.bubbleside, 1), x = r[0], y = r[1];
         if (side === 1) out += path('M' + num(x) + ' ' + num(y + r[3] / 2 - 5) + 'l-7 5l7 5z', bg);
@@ -569,7 +852,7 @@
           stroke(color(b.uncheckedcolor, C.dim), Math.max(1, s * 0.4)) + ' stroke-linecap="round"');
     },
     umenu: function (b, r) {
-      return frame(r, fillOf(b, C.box), C.edge, 3) +
+      return frame(r, fillOf(b), C.edge, 3) +
         textIn([r[0], r[1], r[2] - 14, r[3]], menuText(b.items), fontOf(b),
           { fill: color(b.textcolor, C.text), noWrap: true }) +
         downArrow(r[0] + r[2] - 12, r[1] + r[3] / 2, color(b.arrow, C.label));
@@ -583,8 +866,8 @@
     },
     number: numberBox, flonum: numberBox, 'number~': numberBox,
     slider: slider, rslider: slider, 'live.slider': slider, multislider: slider,
-    'gain~': gain, 'live.gain~': gain,
-    'meter~': meter, 'live.meter~': meter, 'levelmeter~': meter,
+    'gain~': gain, 'live.gain~': liveGain,
+    'meter~': meter, 'live.meter~': liveMeter, 'levelmeter~': meter,
     inlet: port, outlet: port,
     dial: dial, 'live.dial': liveDial,
     'live.text': liveText, 'live.button': liveToggle, 'live.toggle': liveToggle,
@@ -611,7 +894,7 @@
     },
     panel: function (b, r) {
       var border = num(b.border);
-      return rect(r[0], r[1], r[2], r[3], fillOf(b, C.panel),
+      return rect(r[0], r[1], r[2], r[3], fillOf(b),
         'rx="' + num(b.rounded, 8) / 2 + '"' + (border ? ' ' + stroke(color(b.bordercolor, C.edge), border) : ''));
     },
     incdec: function (b, r) {
@@ -657,6 +940,13 @@
 
   // ---------- patcher ----------
 
+  function copy(o, extra) {
+    var out = {}, k;
+    for (k in o) out[k] = o[k];
+    for (k in extra) out[k] = extra[k];
+    return out;
+  }
+
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
   function isPatcher(p) { return !!p && typeof p === 'object' && Array.isArray(p.boxes); }
@@ -691,6 +981,38 @@
 
   // Max draws cords as straight segments, from the middle of an outlet to the
   // middle of an inlet, through any midpoints the author dragged in.
+  // Max draws a cord as a curve that leaves the outlet heading straight down
+  // and drops into the inlet from straight above: a cubic Bezier with both
+  // handles vertical. The handles lengthen with the distance covered, so a
+  // short cord is nearly straight and a long one sags; a cord running back
+  // up the patch loops out below its outlet and comes in over its inlet.
+  function cordCurve(x1, y1, x2, y2, bounds) {
+    var dx = Math.abs(x2 - x1), dy = y2 - y1;
+    var reach = dy >= 0
+      ? Math.min(Math.max(dy * 0.4, dx * 0.15, 6), 90)
+      : Math.min(Math.max(-dy * 0.35, dx * 0.2, 30), 120);
+    if (dy < 0) bounds(Math.min(x1, x2), y2 - reach * 0.75, Math.max(x1, x2), y1 + reach * 0.75);
+    return 'C' + num(x1) + ' ' + num(y1 + reach) + ' ' + num(x2) + ' ' + num(y2 - reach) + ' ' +
+      num(x2) + ' ' + num(y2);
+  }
+
+  // Straight segments through pts, each corner rounded off with radius rad.
+  function roundedPath(pts, rad) {
+    var d = '';
+    for (var i = 1; i < pts.length; i++) {
+      var p = pts[i];
+      if (i === pts.length - 1) { d += 'L' + num(p[0]) + ' ' + num(p[1]); break; }
+      var a = pts[i - 1], n = pts[i + 1];
+      var la = Math.hypot(p[0] - a[0], p[1] - a[1]), ln = Math.hypot(n[0] - p[0], n[1] - p[1]);
+      var k = Math.min(rad, la / 2, ln / 2);
+      if (!(k > 0)) { d += 'L' + num(p[0]) + ' ' + num(p[1]); continue; }
+      d += 'L' + num(p[0] + (a[0] - p[0]) * k / la) + ' ' + num(p[1] + (a[1] - p[1]) * k / la) +
+        'Q' + num(p[0]) + ' ' + num(p[1]) + ' ' +
+        num(p[0] + (n[0] - p[0]) * k / ln) + ' ' + num(p[1] + (n[1] - p[1]) * k / ln);
+    }
+    return d;
+  }
+
   function cord(ln, byId, bounds) {
     var pl = ln && ln.patchline;
     if (!pl || !Array.isArray(pl.source) || !Array.isArray(pl.destination) || num(pl.hidden)) return '';
@@ -699,35 +1021,48 @@
     var x1 = ioletX(from.r, num(pl.source[1]), num(from.b.numoutlets)), y1 = from.r[1] + from.r[3];
     var x2 = ioletX(to.r, num(pl.destination[1]), num(to.b.numinlets)), y2 = to.r[1];
     var d = 'M' + num(x1) + ' ' + num(y1);
-    if (Array.isArray(pl.midpoints)) {
+    if (Array.isArray(pl.midpoints) && pl.midpoints.length > 1) {
+      // A cord the author routed through points is drawn as straight
+      // segments; Max 7 and 9 round its corners.
+      var pts = [[x1, y1]];
       for (var i = 0; i + 1 < pl.midpoints.length; i += 2) {
         var mx = num(pl.midpoints[i]), my = num(pl.midpoints[i + 1]);
         bounds(mx, my, mx, my);
-        d += 'L' + mx + ' ' + my;
+        pts.push([mx, my]);
+      }
+      pts.push([x2, y2]);
+      d += C.look ? roundedPath(pts, 6) : pts.slice(1).map(function (p) {
+        return 'L' + num(p[0]) + ' ' + num(p[1]);
+      }).join('');
+    } else {
+      d += cordCurve(x1, y1, x2, y2, bounds);
+    }
+
+    // Every cord takes the style's patchlinecolor. Audio and Jitter cords
+    // are drawn thicker and striped with its stripecolor; multichannel
+    // cords are a double line.
+    var type = outletType(from.b, num(pl.source[1]));
+    var base = color(pl.color, C.cord);
+    var attrs = 'stroke-linejoin="round"';
+    if (type === 'multichannelsignal') {
+      return path(d, 'none', stroke(base, 4.5) + ' ' + attrs) +
+        path(d, 'none', stroke(C.stripe, 1.5) + ' ' + attrs);
+    }
+    if (C.look && !pl.color) {
+      if (type === 'signal' || type === 'multichannelsignal') {
+        return path(d, 'none', stroke(C.look.signalDark, 3) + ' ' + attrs) +
+          path(d, 'none', stroke(C.look.signal, 2) + ' stroke-dasharray="3 3"');
+      }
+      if (!type || type === 'bang' || type === 'int' || type === 'float' || type === 'list') {
+        return path(d, 'none', stroke(base, 2) + ' ' + attrs + ' stroke-linecap="round"');
       }
     }
-    d += 'L' + num(x2) + ' ' + num(y2);
-
-    var type = outletType(from.b, num(pl.source[1]));
-    var custom = color(pl.color, null);
-    var attrs = 'stroke-linecap="round" stroke-linejoin="round"';
-    if (type === 'multichannelsignal') {
-      // Multichannel cords are a double line.
-      return path(d, 'none', stroke(C.cordShadow, 5) + ' ' + attrs) +
-        path(d, 'none', stroke(custom || C.signal, 4) + ' ' + attrs) +
-        path(d, 'none', stroke(C.stripe, 1.4) + ' ' + attrs);
+    var dash = type === 'signal' ? '3 3' : type === 'jit_matrix' ? '6 3' : type === 'jit_gl_texture' ? '1.5 2.5' : '';
+    if (dash) {
+      return path(d, 'none', stroke(base, 3) + ' ' + attrs) +
+        path(d, 'none', stroke(C.stripe, 3) + ' stroke-dasharray="' + dash + '"');
     }
-    var base = custom || (type === 'signal' ? C.signal : type === 'jit_matrix' ? C.matrix :
-      type === 'jit_gl_texture' ? C.texture : '');
-    if (base) {
-      // Signal and Jitter cords are striped.
-      return path(d, 'none', stroke(C.cordShadow, 3.6) + ' ' + attrs) +
-        path(d, 'none', stroke(base, 2.4) + ' ' + attrs) +
-        (custom && !type.match(/signal|jit_/) ? '' :
-          path(d, 'none', stroke(C.stripe, 2.4) + ' stroke-dasharray="3 5"'));
-    }
-    return path(d, 'none', stroke(C.cordShadow, 2.8) + ' ' + attrs) +
-      path(d, 'none', stroke(C.cord, 1.5) + ' ' + attrs);
+    return path(d, 'none', stroke(base, 1.6) + ' ' + attrs + ' stroke-linecap="round"');
   }
 
   function hasPresentation(patcher) {
@@ -736,14 +1071,40 @@
 
   // Max 8 brought the dark default style. Subpatchers inherit their parent's
   // version, so callers drawing a subpatcher pass the top patch's theme.
+  // Max 9's default theme is dark; Max 8's has a light canvas with dark
+  // boxes; Max 7's is lighter still. Subpatchers inherit their parent's
+  // version, so callers drawing a subpatcher pass the top patch's theme.
   function themeOf(patcher) {
     var v = patcher && patcher.appversion;
-    return v && num(v.major) > 0 && num(v.major) < 8 ? 'light' : 'dark';
+    var major = v ? num(v.major) : 0;
+    if (major >= 9 || major <= 0) return 'max9';
+    return major === 8 ? 'max8' : 'max7';
   }
 
   // Draws one patcher's background, boxes and cords. frame: [x, y, w, h] of
   // the area to fill with the canvas color, or null to fit the content.
   // Returns markup, and sets renderInto.last to { box, count }.
+  // Named styles a patch defines (Format > Styles). Each entry has a
+  // "default" dictionary and sometimes one per object class.
+  function stylesOf(patcher) {
+    var out = {};
+    (Array.isArray(patcher.styles) ? patcher.styles : []).forEach(function (st) {
+      if (st && typeof st.name === 'string') out[st.name] = st;
+    });
+    return out;
+  }
+
+  function styleFor(b, base, named) {
+    var st = typeof b.style === 'string' && b.style && has(named, b.style) ? named[b.style] : null;
+    if (!st) return null;
+    var merged = mergeStyle(base, st['default'] || {});
+    if (st[b.maxclass] && typeof st[b.maxclass] === 'object') merged = mergeStyle(merged, st[b.maxclass]);
+    return slots(merged);
+  }
+
+  // Draws one patcher's background, boxes and cords. frameRect: [x, y, w, h]
+  // of the area to fill with the canvas color, or null to fit the content.
+  // Returns markup, and sets renderInto.last to { box, count, canvas }.
   function renderInto(patcher, view, frameRect, nested) {
     var presenting = view === 'presentation';
     var min = [Infinity, Infinity], max = [-Infinity, -Infinity];
@@ -751,6 +1112,18 @@
       min = [Math.min(min[0], x1), Math.min(min[1], y1)];
       max = [Math.max(max[0], x2), Math.max(max[1], y2)];
     }
+
+    var savedFont = defaultFont, savedC = C;
+    defaultFont = {
+      name: typeof patcher.default_fontname === 'string' ? patcher.default_fontname : savedFont.name,
+      size: num(patcher.default_fontsize, savedFont.size) || savedFont.size,
+      face: patcher.default_fontface == null ? savedFont.face : num(patcher.default_fontface)
+    };
+    var named = stylesOf(patcher);
+    // A patcher can take a named style as a whole.
+    var whole = typeof patcher.style === 'string' && has(named, patcher.style) ? named[patcher.style] : null;
+    if (whole) C = slots(mergeStyle(C.style, whole['default'] || {}));
+    var base = C;
 
     var items = [], byId = new Map();
     (patcher.boxes || []).forEach(function (entry, index) {
@@ -764,14 +1137,50 @@
       bounds(r[0], r[1], r[0] + r[2], r[1] + r[3]);
     });
 
+    // Which inlets and outlets have a cord, so they draw as connected.
+    var wired = new Set();
+    (patcher.lines || []).forEach(function (l) {
+      var pl = l && l.patchline;
+      if (!pl || !Array.isArray(pl.source) || !Array.isArray(pl.destination)) return;
+      wired.add('o' + pl.source[0] + '#' + num(pl.source[1]));
+      wired.add('i' + pl.destination[0] + '#' + num(pl.destination[1]));
+    });
+
     // Files list the frontmost object first; SVG paints the last one on top.
     items.reverse();
+
+    // Max draws an inlet or outlet as a small tab on the box edge: light when
+    // free, dark when a cord is attached.
+    // Max 7 and 9 draw half-discs instead: grey when free, hollow with a
+    // colored ring when connected.
+    function iolet(x, y, on, outlet, b, n) {
+      var lk = C.look;
+      if (lk) {
+        var edge = outlet ? y + 2.5 : y, rr = 3.5;
+        var d = 'M' + num(x - rr) + ' ' + num(edge) + 'A' + rr + ' ' + rr + ' 0 0 ' + (outlet ? 1 : 0) +
+          ' ' + num(x + rr) + ' ' + num(edge) + 'z';
+        if (!on) return path(d, C.iolet);
+        var ring = !outlet ? (n ? lk.cold : lk.hot)
+          : lk.outlet || (/signal/.test(outletType(b, n)) ? lk.signal : C.cord);
+        return path(d, lk.hole, stroke(ring, 1));
+      }
+      return rect(x - 3.5, y, 7, 2.5, on ? C.ioletOn : C.iolet, 'rx="1"');
+    }
 
     depth++;
     function paint(item) {
       var b = item.b, r = item.r, type = String(b.maxclass);
       var lines = num((presenting && b.presentation_linecount) || (!presenting && b.linecount)) || 1;
       var out;
+      C = styleFor(b, base.style, named) || base;
+      // A box's own border settings: "border" 0 turns it off; "bordercolor"
+      // recolors it.
+      if (b.border != null && !num(b.border) && type !== 'panel') {
+        C = copy(C, { edge: 'none', messageEdge: 'none' });
+      } else if (Array.isArray(b.bordercolor) && type !== 'panel') {
+        var bc = color(b.bordercolor, C.edge);
+        C = copy(C, { edge: bc, messageEdge: bc });
+      }
       try {
         out = has(draw, type) ? draw[type](b, r, lines) : placeholder(b, r, type);
       } catch (e) {
@@ -781,13 +1190,10 @@
       // Max shows inlets and outlets while editing, not in presentation.
       if (!presenting && type !== 'comment' && type !== 'panel' && type !== 'fpic') {
         var ins = Math.min(256, num(b.numinlets)), outs = Math.min(256, num(b.numoutlets));
-        for (i = 0; i < ins; i++) out += rect(ioletX(r, i, ins) - 3.5, r[1] + 0.5, 7, 2, C.iolet, 'rx="1"');
-        for (i = 0; i < outs; i++) {
-          var t = outletType(b, i);
-          var tint = /signal$/.test(t) ? C.signal : t === 'jit_matrix' ? C.matrix : t === 'jit_gl_texture' ? C.texture : C.iolet;
-          out += rect(ioletX(r, i, outs) - 3.5, r[1] + r[3] - 2.5, 7, 2, tint, 'rx="1"');
-        }
+        for (i = 0; i < ins; i++) out += iolet(ioletX(r, i, ins), r[1], wired.has('i' + b.id + '#' + i), false, b, i);
+        for (i = 0; i < outs; i++) out += iolet(ioletX(r, i, outs), r[1] + r[3] - 2.5, wired.has('o' + b.id + '#' + i), true, b, i);
       }
+      C = base;
       if (num(b.hidden) && !presenting) out = '<g opacity="0.55">' + out + '</g>';
       if (!nested && subpatcherOf(b)) {
         var title = typeof b.text === 'string' ? b.text : (b.name || type);
@@ -807,18 +1213,26 @@
     var pad = 16;
     var area = frameRect || [num(min[0] - pad), num(min[1] - pad),
       num(max[0] - min[0] + pad * 2), num(max[1] - min[1] + pad * 2)];
-    var bg = presenting ? patcher.bgcolor : patcher.editing_bgcolor || patcher.bgcolor;
-    renderInto.last = { box: area, count: items.length };
-    return rect(area[0], area[1], area[2], area[3], color(bg, C.canvas)) + back + cords + front;
+    // A patch file's "bgcolor" is the locked (and presentation) background;
+    // "editing_bgcolor" is the one Max shows while patching.
+    var canvas = presenting
+      ? color(patcher.locked_bgcolor || patcher.bgcolor, C.canvasLocked)
+      : color(patcher.editing_bgcolor || patcher.bgcolor, C.canvas);
+    renderInto.last = { box: area, count: items.length, canvas: canvas };
+    var out = rect(area[0], area[1], area[2], area[3], canvas) + back + cords + front;
+    defaultFont = savedFont;
+    C = savedC;
+    return out;
   }
 
   function render(patcher, options) {
-    var saved = [C, opts, defs, depth];
+    var saved = [C, opts, defs, depth, defaultFont];
     options = options || {};
     opts = options;
     defs = [];
     depth = 0;
-    C = THEMES[options.theme] || THEMES[themeOf(patcher)];
+    C = slots(MAX_THEMES[options.theme] || MAX_THEMES[themeOf(patcher)]);
+    defaultFont = { name: 'Arial', size: 12, face: 0 };
     try {
       var view = options.view === 'presentation' ? 'presentation' : 'patching';
       var body = renderInto(isPatcher(patcher) ? patcher : { boxes: [] }, view, null, false);
@@ -826,17 +1240,17 @@
       return {
         svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + a.join(' ') + '" width="' + a[2] +
           '" height="' + a[3] + '">' + (defs.length ? '<defs>' + defs.join('') + '</defs>' : '') + body + '</svg>',
-        width: a[2], height: a[3], count: renderInto.last.count, canvas: C.canvas
+        width: a[2], height: a[3], count: renderInto.last.count, canvas: renderInto.last.canvas
       };
     } finally {
-      C = saved[0]; opts = saved[1]; defs = saved[2]; depth = saved[3];
+      C = saved[0]; opts = saved[1]; defs = saved[2]; depth = saved[3]; defaultFont = saved[4];
     }
   }
 
   var api = {
     render: render, hasPresentation: hasPresentation, themeOf: themeOf,
     subpatcherOf: function (b, options) { return subpatcherOf(b, options || {}); },
-    themes: THEMES
+    themes: MAX_THEMES
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MaxpatSvg = api;
