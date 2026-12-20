@@ -413,6 +413,7 @@ title: Max
             border: none;
             cursor: pointer;
         }
+        #max-patches-page-wrapper .patch-actions .repo-button[hidden] { display: none; }
         #max-patches-page-wrapper .patch-actions .repo-button:disabled {
             opacity: 0.5;
             cursor: default;
@@ -509,6 +510,7 @@ title: Max
 
             <div class="patch-actions">
                 <button type="button" id="patch-download" class="repo-button" disabled>Download patch</button>
+                <a id="patch-zip" class="repo-button" hidden>Download project (.zip)</a>
                 <a id="patch-github-link" class="repo-button" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
             </div>
         </div>
@@ -742,6 +744,20 @@ title: Max
                 const githubLink = wrapper.querySelector('#patch-github-link');
                 const downloadButton = wrapper.querySelector('#patch-download');
                 let shownPath = null; // the file picked in the patch list
+                const zipLink = wrapper.querySelector('#patch-zip');
+
+                // Offers the whole repo as a zip when the patch needs more than
+                // its own file: a Max project, or abstractions and media it uses.
+                function showZip(repo, deps) {
+                    const needed = repo.isProject || deps.length > 0;
+                    zipLink.hidden = !needed;
+                    if (!needed) return;
+                    zipLink.href = repo.zipUrl;
+                    zipLink.title = repo.isProject
+                        ? 'The whole Max project, with everything its patches use'
+                        : 'The whole repository, with what this patch uses: ' +
+                          deps.map(d => d.split('/').pop()).slice(0, 8).join(', ') + (deps.length > 8 ? ', ...' : '');
+                }
                 let currentRepo = null; // MaxpatViewer.repo() for the open modal
                 let modalRequest = 0;   // drops results from a modal closed or replaced since
 
@@ -927,6 +943,7 @@ title: Max
                         const loaded = await currentRepo.load(path);
                         if (mine !== modalRequest) return;
                         viewer.open(loaded.patcher, path.split('/').pop(), loaded);
+                        showZip(currentRepo, currentRepo.dependenciesOf(path, loaded));
                     } catch (err) {
                         console.error(err);
                         if (mine === modalRequest) patchStatus.textContent = 'Could not draw this patch: ' + err.message;
@@ -938,6 +955,7 @@ title: Max
                         const found = await MaxpatViewer.repo('cju-media', repo.name, repo.default_branch);
                         if (mine !== modalRequest) return;
                         currentRepo = found;
+                        showZip(found, []);
                         if (!found.patches.length) {
                             patchStatus.textContent = 'No Max patches in this repository to draw.';
                             return;
@@ -969,6 +987,7 @@ title: Max
                     downloadButton.disabled = true;
                     downloadButton.textContent = 'Download patch';
                     downloadButton.removeAttribute('title');
+                    zipLink.hidden = true;
                     fileSelect.hidden = true;
                     fileSelect.innerHTML = '';
                     viewer.clear(); depth = 0; showCrumbs([]);

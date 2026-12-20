@@ -162,6 +162,26 @@
         path.split('/').map(encodeURIComponent).join('/'),
       mainPatch: async () => (await projectMain()) || guess(),
       load,
+      // A Max project (.maxproj) keeps its patches, code and media together.
+      isProject: files.some((f) => /\.maxproj$/i.test(f.path)),
+      // The whole repo as a zip, from GitHub.
+      zipUrl: 'https://github.com/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name) +
+        '/archive/' + ref.split('/').map(encodeURIComponent).join('/') + '.zip',
+      // Other files in the repo a loaded patch needs: the abstractions it
+      // opens, and any file it names (samples, images, scripts, text files).
+      dependenciesOf: (path, loaded) => {
+        const used = new Set();
+        loaded.patchers.forEach((p, n) => used.add(byName.get(n)));
+        const text = [loaded.patcher, ...loaded.patchers.values()].map((p) => JSON.stringify(p)).join('\n');
+        files.slice(0, 3000).forEach((f) => {
+          const base = f.path.split('/').pop();
+          if (f.path === path || base.length < 5 || !/\.\w+$/.test(base)) return;
+          if (/^(readme|license|licence|changelog)\b|^\./i.test(base)) return;
+          if (text.includes(base)) used.add(f.path);
+        });
+        used.delete(undefined);
+        return [...used];
+      },
       // The file exactly as it is in the repo, for downloading.
       fetchFile: async (path) => {
         const r = await fetch(raw(path));
