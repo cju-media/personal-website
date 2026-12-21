@@ -1230,7 +1230,14 @@
     }
 
     depth++;
+    // Top-level boxes carry their index in patcher.boxes, so a viewer can
+    // match a box across the patching and presentation drawings.
     function paint(item) {
+      var g = paintBox(item);
+      return nested ? g : '<g data-box="' + item.index + '"' + g.slice(2);
+    }
+
+    function paintBox(item) {
       var b = item.b, r = item.r, type = String(b.maxclass);
       var lines = num((presenting && b.presentation_linecount) || (!presenting && b.linecount)) || 1;
       var out;
@@ -1278,7 +1285,8 @@
     }
 
     var back = items.filter(function (i) { return num(i.b.background); }).map(paint).join('');
-    var cords = presenting ? '' : (patcher.lines || []).map(function (l) { return cord(l, byId, bounds); }).join('');
+    var cords = presenting ? '' : '<g class="mp-cords">' +
+      (patcher.lines || []).map(function (l) { return cord(l, byId, bounds); }).join('') + '</g>';
     var front = items.filter(function (i) { return !num(i.b.background); }).map(paint).join('');
     depth--;
 
@@ -1292,7 +1300,7 @@
       ? color(patcher.locked_bgcolor || patcher.bgcolor, C.canvasLocked)
       : color(patcher.editing_bgcolor || patcher.bgcolor, C.canvas);
     renderInto.last = { box: area, count: items.length, canvas: canvas };
-    var out = rect(area[0], area[1], area[2], area[3], canvas) + back + cords + front;
+    var out = rect(area[0], area[1], area[2], area[3], canvas, 'class="mp-canvas"') + back + cords + front;
     defaultFont = savedFont;
     C = savedC;
     return out;

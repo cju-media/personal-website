@@ -248,6 +248,7 @@
 
     function zoom(factor, at) {
       if (!box) return;
+      if (morphing) morphing();
       onMove();
       const w = Math.min(full.w * 4, Math.max(60, box.w * factor));
       const f = w / box.w;
@@ -281,6 +282,7 @@
     }
 
     function show() {
+      if (morphing) morphing();
       const here = trail[trail.length - 1];
       const out = MaxpatSvg.render(here.patcher, {
         view: here.view,
@@ -296,6 +298,92 @@
       full = { x: v.x, y: v.y, w: v.width, h: v.height };
       home();
       onChange(state());
+    }
+
+    // ----- switching between patching and presentation -----
+    // As in Max, objects in both views glide from one layout to the other,
+    // the ones in only one view fade, and the camera eases to its new framing.
+    const MORPH_MS = 450;
+    let morphing = null; // cancels the morph in progress
+
+    function rectIn(b, view) {
+      if (!b) return null;
+      if (view === 'presentation' && (!b.presentation || Number(b.hidden))) return null;
+      const r = (view === 'presentation' && b.presentation_rect) || b.patching_rect;
+      return Array.isArray(r) && r.length > 3 ? r.slice(0, 4).map(Number) : null;
+    }
+
+    function morph(before, here) {
+      if (morphing) morphing();
+      const next = svg();
+      if (!before.svg || !before.box || !next || !box ||
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const boxes = here.patcher.boxes || [];
+      const from = before.box, to = { ...box };
+
+      // The old drawing lies over the new one, showing only what leaves.
+      const old = before.svg;
+      old.setAttribute('aria-hidden', 'true');
+      old.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+      stage.style.position = 'relative';
+      stage.appendChild(old);
+      const shared = new Set();
+      const moves = [];
+      next.querySelectorAll(':scope > [data-box]').forEach((g) => {
+        const i = Number(g.dataset.box), b = boxes[i] && boxes[i].box;
+        const a = rectIn(b, before.view), z = rectIn(b, here.view);
+        if (a && z) {
+          shared.add(i);
+          moves.push({ g, a, z });
+        } else {
+          g.style.opacity = 0;
+          moves.push({ g, fade: true });
+        }
+      });
+      old.querySelectorAll(':scope > [data-box]').forEach((g) => {
+        if (shared.has(Number(g.dataset.box))) g.style.visibility = 'hidden';
+      });
+      // Cords and the canvas color cross-fade with the old drawing.
+      const cords = next.querySelector(':scope > .mp-cords');
+      if (cords) cords.style.opacity = 0;
+
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const mix = (p, q, t) => p + (q - p) * t;
+      const start = performance.now();
+      let frame = 0, done = false;
+
+      function finish() {
+        if (done) return;
+        done = true;
+        cancelAnimationFrame(frame);
+        morphing = null;
+        old.remove();
+        moves.forEach((m) => { m.g.removeAttribute('transform'); m.g.style.opacity = ''; });
+        if (cords) cords.style.opacity = '';
+        box = to;
+        apply();
+      }
+      morphing = finish;
+
+      function step(now) {
+        const t = Math.min(1, (now - start) / MORPH_MS), e = ease(t);
+        const v = [mix(from.x, to.x, e), mix(from.y, to.y, e), mix(from.w, to.w, e), mix(from.h, to.h, e)].join(' ');
+        next.setAttribute('viewBox', v);
+        old.setAttribute('viewBox', v);
+        moves.forEach((m) => {
+          if (m.fade) { m.g.style.opacity = Math.max(0, (e - 0.35) / 0.65); return; }
+          // Place the box where it was, scaled to its old size, and glide it home.
+          const { a, z } = m;
+          const sx = mix(a[2], z[2], e) / (z[2] || 1), sy = mix(a[3], z[3], e) / (z[3] || 1);
+          const x = mix(a[0], z[0], e), y = mix(a[1], z[1], e);
+          m.g.setAttribute('transform', 'translate(' + (x - z[0] * sx) + ' ' + (y - z[1] * sy) + ') scale(' + sx + ' ' + sy + ')');
+        });
+        old.style.opacity = 1 - Math.min(1, e / 0.6);
+        if (cords) cords.style.opacity = Math.max(0, (e - 0.4) / 0.6);
+        if (t < 1) frame = requestAnimationFrame(step);
+        else finish();
+      }
+      frame = requestAnimationFrame(step);
     }
 
     function enter(name, patcher) {
@@ -361,6 +449,7 @@
     let drag = null, pinch = null;
     stage.addEventListener('pointerdown', (e) => {
       if (!box || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (morphing) morphing(); // a touch ends a view switch in progress
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       stage.setPointerCapture(e.pointerId);
       if (pointers.size === 2) {
@@ -432,8 +521,12 @@
       },
       setView(view) {
         if (!trail.length) return;
-        trail[trail.length - 1].view = view;
+        const here = trail[trail.length - 1];
+        if (here.view === view) return;
+        const before = { svg: svg(), box: box && { ...box }, view: here.view };
+        here.view = view;
         show();
+        morph(before, here);
       },
       back() {
         if (trail.length < 2) return;
