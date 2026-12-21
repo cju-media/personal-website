@@ -211,7 +211,28 @@
     let box = null;  // the part on screen: { x, y, w, h }
 
     const svg = () => stage.querySelector('svg');
-    const apply = () => svg().setAttribute('viewBox', [box.x, box.y, box.w, box.h].join(' '));
+    const PAD = 40; // patch units of canvas allowed past the drawing's edge
+    function apply() {
+      clamp();
+      svg().setAttribute('viewBox', [box.x, box.y, box.w, box.h].join(' '));
+    }
+
+    // Keeps the drawing on screen: panning stops PAD past its edges, and an
+    // axis the drawing doesn't fill stays centered. The SVG shows a
+    // stage-shaped area around the middle of box, so that area is what's
+    // clamped.
+    function clamp() {
+      if (!box || !full || !stage.clientWidth || !stage.clientHeight) return;
+      const k = scale();
+      const fit = (start, size, seen, lo, len) => {
+        const mid = start + size / 2;
+        if (seen >= len + PAD * 2) return lo + len / 2 - size / 2;
+        const min = lo - PAD + seen / 2, max = lo + len + PAD - seen / 2;
+        return Math.min(max, Math.max(min, mid)) - size / 2;
+      };
+      box.x = fit(box.x, box.w, stage.clientWidth / k, full.x, full.w);
+      box.y = fit(box.y, box.h, stage.clientHeight / k, full.y, full.h);
+    }
     // Screen pixels per patch unit, as preserveAspectRatio="meet" sizes it.
     const scale = () => Math.min(stage.clientWidth / box.w, stage.clientHeight / box.h);
 

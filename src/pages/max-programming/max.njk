@@ -415,6 +415,28 @@ title: Max
             border-bottom: 1px solid #3c3c3c;
             font: bold 0.9rem Menlo, Monaco, Consolas, monospace;
             color: #e5e5e5;
+            flex-wrap: wrap;
+        }
+        #max-patches-page-wrapper #patch-editor .editor-size {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: normal;
+        }
+        #max-patches-page-wrapper #patch-editor .editor-size button {
+            background: none;
+            color: #aaa;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 3px 7px;
+            font: 0.8rem Menlo, Monaco, Consolas, monospace;
+            cursor: pointer;
+        }
+        #max-patches-page-wrapper #patch-editor .editor-size button:hover { color: #fff; border-color: #ceb04a; }
+        #max-patches-page-wrapper #patch-editor .editor-size button[aria-pressed="true"] { color: #ceb04a; border-color: #ceb04a; }
+        #max-patches-page-wrapper #patch-editor-size { width: 110px; accent-color: #ceb04a; cursor: pointer; }
+        @media (max-width: 768px) {
+            #max-patches-page-wrapper #patch-editor-size { width: 70px; }
         }
         #max-patches-page-wrapper #patch-editor-title {
             flex: 1;
@@ -597,6 +619,12 @@ title: Max
                 <section id="patch-editor" role="dialog" aria-modal="false" aria-labelledby="patch-editor-title" hidden>
                     <header>
                         <span id="patch-editor-title"></span>
+                        <span class="editor-size" role="group" aria-label="Font size">
+                            <button type="button" data-step="-1" aria-label="Smaller text">A&minus;</button>
+                            <input type="range" id="patch-editor-size" min="8" max="28" step="0.5" value="13" aria-label="Font size">
+                            <button type="button" data-step="1" aria-label="Larger text">A+</button>
+                            <button type="button" id="patch-editor-fit" title="Fit the longest line to the width">Fit</button>
+                        </span>
                         <a id="patch-editor-github" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
                         <button type="button" id="patch-editor-close" aria-label="Close the editor">&times;</button>
                     </header>
@@ -893,9 +921,50 @@ title: Max
                 const editorGithub = wrapper.querySelector('#patch-editor-github');
                 let editorRequest = 0;
 
+                const sizeSlider = wrapper.querySelector('#patch-editor-size');
+                const fitButton = wrapper.querySelector('#patch-editor-fit');
+                const SIZE_MIN = 8, SIZE_MAX = 28;          // what the slider allows
+                const FIT_MIN = 9, FIT_MAX = 18;            // what fitting picks
+                let fitting = true; // follow the editor's width until the size is set by hand
+
+                function setSize(px) {
+                    const size = Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(px * 2) / 2));
+                    editorCode.style.fontSize = size + 'px';
+                    sizeSlider.value = size;
+                    sizeSlider.title = size + ' px';
+                    fitButton.setAttribute('aria-pressed', String(fitting));
+                }
+
+                // The size at which the longest line just fits across the editor.
+                // Everything in the code is sized in em, so its width scales
+                // with the font size: measure once at 13px and scale.
+                function fitSize() {
+                    const avail = editorBody.clientWidth;
+                    if (!avail || !editorCode.textContent) return;
+                    editorCode.style.fontSize = '13px';
+                    editorCode.style.display = 'inline-block';
+                    editorCode.style.minWidth = '0';
+                    const natural = editorCode.offsetWidth;
+                    editorCode.style.display = editorCode.style.minWidth = '';
+                    fitting = true;
+                    setSize(natural ? Math.min(FIT_MAX, Math.max(FIT_MIN, Math.floor(13 * (avail - 4) / natural * 2) / 2)) : 13);
+                }
+
+                sizeSlider.addEventListener('input', () => { fitting = false; setSize(Number(sizeSlider.value)); });
+                wrapper.querySelectorAll('#patch-editor .editor-size [data-step]').forEach(b => b.addEventListener('click', () => {
+                    fitting = false;
+                    setSize(Number(sizeSlider.value) + Number(b.dataset.step));
+                }));
+                fitButton.addEventListener('click', fitSize);
+                // While fitting, follow the editor as the window resizes.
+                if (window.ResizeObserver) {
+                    new ResizeObserver(() => { if (fitting && !editor.hidden) fitSize(); }).observe(editorBody);
+                }
+
                 function fillEditor(text, lang) {
                     const lines = MaxpatCode.highlight(text, lang);
                     editorCode.innerHTML = lines.map((html, i) => '<span class="ln">' + (i + 1) + '</span>' + html).join('\n');
+                    fitSize();
                 }
 
                 // f: { name } for a file in the repo, or { code, title } for a codebox.
