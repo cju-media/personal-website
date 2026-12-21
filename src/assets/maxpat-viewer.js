@@ -83,16 +83,17 @@
     }
 
     // Without a project, prefer a top-level .maxpat named like the repo,
-    // then anything with main/master in its name, then the biggest file.
+    // then anything with main/master in its name, then the biggest file. A
+    // .rnbopat runs inside a Max patch, so it's first only with no patch.
     function guess() {
       const want = squash(name);
+      const hosts = patches.filter((f) => !/\.rnbopat$/i.test(f.path));
       let best = null, bestScore = -Infinity;
-      patches.forEach((f) => {
+      (hosts.length ? hosts : patches).forEach((f) => {
         const base = f.path.split('/').pop();
         const depth = f.path.split('/').length - 1;
         let score = Math.log(1 + f.size) - depth * 2;
         if (/\.maxpat$/i.test(base)) score += 4;
-        if (/\.rnbopat$/i.test(base)) score += 1;
         if (squash(base) === want) score += 8;
         else if (squash(base).includes(want) || want.includes(squash(base))) score += 4;
         if (/main|master/i.test(base)) score += 3;
@@ -135,12 +136,8 @@
             const b = e && e.box;
             if (!b) return;
             if (b.patcher && Array.isArray(b.patcher.boxes)) collect(b.patcher);
-            let n = '';
-            if (b.maxclass === 'bpatcher' && typeof b.name === 'string') n = b.name.split(/[\\/]/).pop();
-            else if (b.maxclass === 'newobj' && typeof b.text === 'string') n = b.text.split(/\s/)[0];
-            if (!n) return;
-            if (!PATCH_RE.test(n)) n += '.maxpat';
-            if (!seen.has(n) && byName.has(n)) { seen.add(n); wanted.push(n); }
+            const n = MaxpatSvg.patchFilesOf(b).find((f) => byName.has(f));
+            if (n && !seen.has(n)) { seen.add(n); wanted.push(n); }
           });
         })(p);
         const take = wanted.slice(0, Math.max(0, budget));

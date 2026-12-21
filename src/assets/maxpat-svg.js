@@ -979,6 +979,38 @@
 
   function isPatcher(p) { return !!p && typeof p === 'object' && Array.isArray(p.boxes); }
 
+  // Objects that load a patch file named by their first argument or by an
+  // attribute, as in [rnbo~ delay.rnbopat], [rnbo~ @patchername delay],
+  // [poly~ voice 8] or [p @file delay], and the kind each looks for first.
+  var PATCH_HOSTS = {
+    'rnbo~': ['.rnbopat', '.maxpat'], 'mc.rnbo~': ['.rnbopat', '.maxpat'],
+    'poly~': ['.maxpat', '.rnbopat'], 'mc.poly~': ['.maxpat', '.rnbopat'],
+    'pfft~': ['.maxpat'], 'mc.pfft~': ['.maxpat'],
+    'p': ['.rnbopat', '.maxpat'], 'patcher': ['.rnbopat', '.maxpat']
+  };
+
+  // The file names a box's patcher could have, most likely first. The viewer
+  // uses this to know what to fetch, and subpatcherOf to find it again.
+  function patchFilesOf(b) {
+    var name = '', exts = ['.maxpat', '.rnbopat'];
+    if (!b) return [];
+    if (b.maxclass === 'bpatcher' && typeof b.name === 'string') {
+      name = baseName(b.name);
+    } else if (b.maxclass === 'newobj' && typeof b.text === 'string') {
+      var words = b.text.match(/"[^"]*"|\S+/g) || [];
+      name = words[0] || '';
+      if (Object.prototype.hasOwnProperty.call(PATCH_HOSTS, name)) {
+        exts = PATCH_HOSTS[name];
+        var at = words.findIndex(function (w) { return /^@(patchername|file)$/i.test(w); });
+        var arg = at > 0 ? words[at + 1] : /^p(atcher)?$/.test(name) ? '' : words[1];
+        name = arg && arg.charAt(0) !== '@' ? baseName(arg.replace(/"/g, '')) : '';
+      }
+    }
+    if (!name) return [];
+    if (/\.(maxpat|maxhelp|rnbopat|genexpr)$/i.test(name)) return [name];
+    return exts.map(function (e) { return name + e; });
+  }
+
   // The patcher a box opens: an embedded subpatcher ([p], [gen~], [rnbo~],
   // an embedded bpatcher), or an abstraction / bpatcher file in the repo.
   function subpatcherOf(b, options) {
@@ -986,12 +1018,12 @@
     if (!b) return null;
     if (isPatcher(b.patcher)) return b.patcher;
     if (typeof o.patcher !== 'function') return null;
-    var name = '';
-    if (b.maxclass === 'bpatcher' && typeof b.name === 'string') name = baseName(b.name);
-    else if (b.maxclass === 'newobj' && typeof b.text === 'string') name = b.text.split(/\s/)[0];
-    if (!name) return null;
-    var found = o.patcher(/\.(maxpat|maxhelp|rnbopat|genexpr)$/i.test(name) ? name : name + '.maxpat');
-    return isPatcher(found) ? found : null;
+    var names = patchFilesOf(b);
+    for (var i = 0; i < names.length; i++) {
+      var found = o.patcher(names[i]);
+      if (isPatcher(found)) return found;
+    }
+    return null;
   }
 
   // Text files objects load: scripts, coll and text data, shaders, gen code.
@@ -1331,6 +1363,7 @@
   var api = {
     render: render, hasPresentation: hasPresentation, themeOf: themeOf,
     subpatcherOf: function (b, options) { return subpatcherOf(b, options || {}); },
+    patchFilesOf: patchFilesOf,
     fileOf: function (b, options) { return fileOf(b, options || {}); },
     themes: MAX_THEMES
   };
