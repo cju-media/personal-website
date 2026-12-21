@@ -205,6 +205,8 @@
     // Called with { name } or { code, title } when a box that opens a text
     // file or holds code is clicked.
     const onOpenFile = (options && options.onOpenFile) || function () {};
+    // Called each time the view pans or zooms.
+    const onMove = (options && options.onMove) || function () {};
     let trail = []; // [{ name, patcher, view }], outermost first
     let ctx = { images: new Map(), patchers: new Map(), theme: 'dark' };
     let full = null; // the whole drawing
@@ -246,6 +248,8 @@
 
     function zoom(factor, at) {
       if (!box) return;
+      if (morphing) morphing();
+      onMove();
       const w = Math.min(full.w * 4, Math.max(60, box.w * factor));
       const f = w / box.w;
       const c = at || { x: box.x + box.w / 2, y: box.y + box.h / 2 };
@@ -278,6 +282,7 @@
     }
 
     function show() {
+      if (morphing) morphing();
       const here = trail[trail.length - 1];
       const out = MaxpatSvg.render(here.patcher, {
         view: here.view,
@@ -293,6 +298,92 @@
       full = { x: v.x, y: v.y, w: v.width, h: v.height };
       home();
       onChange(state());
+    }
+
+    // ----- switching between patching and presentation -----
+    // As in Max, objects in both views glide from one layout to the other,
+    // the ones in only one view fade, and the camera eases to its new framing.
+    const MORPH_MS = 450;
+    let morphing = null; // cancels the morph in progress
+
+    function rectIn(b, view) {
+      if (!b) return null;
+      if (view === 'presentation' && (!b.presentation || Number(b.hidden))) return null;
+      const r = (view === 'presentation' && b.presentation_rect) || b.patching_rect;
+      return Array.isArray(r) && r.length > 3 ? r.slice(0, 4).map(Number) : null;
+    }
+
+    function morph(before, here) {
+      if (morphing) morphing();
+      const next = svg();
+      if (!before.svg || !before.box || !next || !box ||
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const boxes = here.patcher.boxes || [];
+      const from = before.box, to = { ...box };
+
+      // The old drawing lies over the new one, showing only what leaves.
+      const old = before.svg;
+      old.setAttribute('aria-hidden', 'true');
+      old.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+      stage.style.position = 'relative';
+      stage.appendChild(old);
+      const shared = new Set();
+      const moves = [];
+      next.querySelectorAll(':scope > [data-box]').forEach((g) => {
+        const i = Number(g.dataset.box), b = boxes[i] && boxes[i].box;
+        const a = rectIn(b, before.view), z = rectIn(b, here.view);
+        if (a && z) {
+          shared.add(i);
+          moves.push({ g, a, z });
+        } else {
+          g.style.opacity = 0;
+          moves.push({ g, fade: true });
+        }
+      });
+      old.querySelectorAll(':scope > [data-box]').forEach((g) => {
+        if (shared.has(Number(g.dataset.box))) g.style.visibility = 'hidden';
+      });
+      // Cords and the canvas color cross-fade with the old drawing.
+      const cords = next.querySelector(':scope > .mp-cords');
+      if (cords) cords.style.opacity = 0;
+
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const mix = (p, q, t) => p + (q - p) * t;
+      const start = performance.now();
+      let frame = 0, done = false;
+
+      function finish() {
+        if (done) return;
+        done = true;
+        cancelAnimationFrame(frame);
+        morphing = null;
+        old.remove();
+        moves.forEach((m) => { m.g.removeAttribute('transform'); m.g.style.opacity = ''; });
+        if (cords) cords.style.opacity = '';
+        box = to;
+        apply();
+      }
+      morphing = finish;
+
+      function step(now) {
+        const t = Math.min(1, (now - start) / MORPH_MS), e = ease(t);
+        const v = [mix(from.x, to.x, e), mix(from.y, to.y, e), mix(from.w, to.w, e), mix(from.h, to.h, e)].join(' ');
+        next.setAttribute('viewBox', v);
+        old.setAttribute('viewBox', v);
+        moves.forEach((m) => {
+          if (m.fade) { m.g.style.opacity = Math.max(0, (e - 0.35) / 0.65); return; }
+          // Place the box where it was, scaled to its old size, and glide it home.
+          const { a, z } = m;
+          const sx = mix(a[2], z[2], e) / (z[2] || 1), sy = mix(a[3], z[3], e) / (z[3] || 1);
+          const x = mix(a[0], z[0], e), y = mix(a[1], z[1], e);
+          m.g.setAttribute('transform', 'translate(' + (x - z[0] * sx) + ' ' + (y - z[1] * sy) + ') scale(' + sx + ' ' + sy + ')');
+        });
+        old.style.opacity = 1 - Math.min(1, e / 0.6);
+        if (cords) cords.style.opacity = Math.max(0, (e - 0.4) / 0.6);
+        if (t < 1) frame = requestAnimationFrame(step);
+        else finish();
+      }
+      frame = requestAnimationFrame(step);
     }
 
     function enter(name, patcher) {
@@ -315,8 +406,40 @@
       if (sub) enter(b.maxclass === 'bpatcher' ? (b.name || 'bpatcher') : (b.text || b.maxclass), sub);
     }
 
-    // Plain scrolling still scrolls the page; pinch or ctrl/cmd+wheel zooms.
+    // ----- codeboxes scroll their code in place -----
+    // g is the box's .mp-scroll group; dx, dy in patch units. Returns
+    // whether it moved.
+    function scrollCode(g, dx, dy) {
+      const frame = g.ownerSVGElement; // the box's clipping <svg>
+      const text = g.querySelector('text');
+      if (!frame || !text) return false;
+      const vw = frame.width.baseVal.value, vh = frame.height.baseVal.value;
+      const bb = text.getBBox();
+      const x0 = Number(g.dataset.x || 0), y0 = Number(g.dataset.y || 0);
+      const minX = Math.min(0, vw - (bb.x + bb.width) - 6), minY = Math.min(0, vh - (bb.y + bb.height) - 6);
+      const x = Math.max(minX, Math.min(0, x0 - dx)), y = Math.max(minY, Math.min(0, y0 - dy));
+      if (x === x0 && y === y0) return false;
+      g.dataset.x = x;
+      g.dataset.y = y;
+      g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+      return true;
+    }
+    const codeOf = (target) => {
+      const cb = target.closest && !target.closest('.mp-expand') && target.closest('[data-codebox]');
+      return cb ? cb.querySelector('.mp-scroll') : null;
+    };
+
+    // Plain scrolling still scrolls the page, or the code in a codebox under
+    // the pointer; pinch or ctrl/cmd+wheel zooms.
     stage.addEventListener('wheel', (e) => {
+      const code = box && !(e.ctrlKey || e.metaKey) && codeOf(e.target);
+      if (code) {
+        const k = scale(), unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+        const dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit / k;
+        const dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit / k;
+        if (scrollCode(code, dx, dy)) e.preventDefault();
+        return;
+      }
       if (!box || !(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       zoom(Math.exp(Math.max(-50, Math.min(50, e.deltaY)) * 0.01), toPatch(e.clientX, e.clientY));
@@ -326,6 +449,7 @@
     let drag = null, pinch = null;
     stage.addEventListener('pointerdown', (e) => {
       if (!box || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (morphing) morphing(); // a touch ends a view switch in progress
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       stage.setPointerCapture(e.pointerId);
       if (pointers.size === 2) {
@@ -333,7 +457,8 @@
         pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), w: box.w };
         drag = null;
       } else if (pointers.size === 1) {
-        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub], [data-file]') };
+        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub], [data-file]'),
+          code: codeOf(e.target), last: { x: e.clientX, y: e.clientY } };
       }
     });
     stage.addEventListener('pointermove', (e) => {
@@ -350,6 +475,20 @@
       if (!drag.moved && Math.hypot(dx, dy) < 5) return;
       drag.moved = true;
       const k = scale();
+      // Dragging inside a codebox scrolls its code instead of the patch.
+      // Once the code can't scroll further, the drag pans the patch, so a
+      // codebox filling a phone screen doesn't trap it.
+      if (drag.code) {
+        const ddx = (drag.last.x - e.clientX) / k, ddy = (drag.last.y - e.clientY) / k;
+        drag.last = { x: e.clientX, y: e.clientY };
+        if (scrollCode(drag.code, ddx, ddy)) return;
+        box.x += ddx;
+        box.y += ddy;
+        onMove();
+        apply();
+        return;
+      }
+      onMove();
       box.x = drag.from.x - dx / k;
       box.y = drag.from.y - dy / k;
       apply();
@@ -382,8 +521,12 @@
       },
       setView(view) {
         if (!trail.length) return;
-        trail[trail.length - 1].view = view;
+        const here = trail[trail.length - 1];
+        if (here.view === view) return;
+        const before = { svg: svg(), box: box && { ...box }, view: here.view };
+        here.view = view;
         show();
+        morph(before, here);
       },
       back() {
         if (trail.length < 2) return;

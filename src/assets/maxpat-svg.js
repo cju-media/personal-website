@@ -441,14 +441,17 @@
       var m = i === 0 && o.head && /^(\s*\S+)([\s\S]*)$/.exec(ln);
       return m ? '<tspan fill="' + o.head + '">' + esc(m[1]) + '</tspan>' + esc(m[2]) : esc(ln);
     }
-    var limit = Math.ceil(r[3] / lh) + 1;
+    // o.all keeps every line (a codebox scrolls through them), else only
+    // the lines the box can show are drawn.
+    var limit = o.all ? Math.min(lines.length, 5000) : Math.ceil(r[3] / lh) + 1;
     var y = o.top ? pad + f.size * 0.9 : (r[3] - lines.length * lh) / 2 + f.size * 0.94;
     y = Math.max(y, f.size * 0.8);
     var align = o.align || 0;
     var x = align === 1 ? r[2] / 2 : align === 2 ? r[2] - pad : pad;
     // A nested <svg> clips to its own box, which saves a clipPath per object.
     return '<svg x="' + num(r[0]) + '" y="' + num(r[1]) + '" width="' + Math.max(0, num(r[2])) +
-      '" height="' + Math.max(0, num(r[3])) + '" overflow="hidden"><text xml:space="preserve" font-family="' +
+      '" height="' + Math.max(0, num(r[3])) + '" overflow="hidden">' + (o.scroll ? '<g class="mp-scroll">' : '') +
+      '<text xml:space="preserve" font-family="' +
       esc(f.family) + '" font-size="' + f.size + '"' + (f.bold ? ' font-weight="700"' : '') +
       (f.italic ? ' font-style="italic"' : '') + ' fill="' + o.fill + '" text-anchor="' +
       ['start', 'middle', 'end'][align] + '">' +
@@ -458,7 +461,7 @@
         return '<tspan x="' + num(x) + '" y="' + num(y + i * lh) + '"' +
           (over ? ' textLength="' + num(room) + '" lengthAdjust="spacingAndGlyphs"' : '') +
           '>' + head(ln, i) + '</tspan>';
-      }).join('') + '</text></svg>';
+      }).join('') + '</text>' + (o.scroll ? '</g>' : '') + '</svg>';
   }
 
   function small(size) { return fontOf({ fontsize: size || 10 }); }
@@ -545,7 +548,22 @@
 
   function code(b, r) {
     return frame(r, color(b.bgcolor, C.field), C.line) +
-      textIn(r, b.code, fontOf(b), { fill: color(b.textcolor, C.fieldText), top: true, noWrap: true });
+      textIn(r, b.code, fontOf(b), { fill: color(b.textcolor, C.fieldText), top: true, noWrap: true, all: true, scroll: true });
+  }
+
+  // The button in a codebox's corner that opens its code in the editor.
+  function expandButton(r, index) {
+    var s = 16, x = r[0] + r[2] - s - 3, y = r[1] + 3;
+    if (r[2] < s * 2 || r[3] < s + 6) return '';
+    var i = 4, a = x + i, b = y + i, c = x + s - i, d = y + s - i;
+    return '<g class="mp-expand" data-file="' + index + '" tabindex="0" role="button" aria-label="Open the code in the editor">' +
+      '<title>Open in the editor</title>' +
+      rect(x, y, s, s, 'rgba(20,20,20,0.85)', 'rx="3" ' + stroke(C.accent, 1)) +
+      path('M' + num(c - 4) + ' ' + num(b) + 'H' + num(c) + 'V' + num(b + 4) + 'M' + num(c) + ' ' + num(b) +
+        'L' + num(a + 6.5) + ' ' + num(d - 6.5) + 'M' + num(a + 4) + ' ' + num(d) + 'H' + num(a) + 'V' + num(d - 4) +
+        'M' + num(a) + ' ' + num(d) + 'L' + num(c - 6.5) + ' ' + num(b + 6.5), 'none',
+        stroke(C.accent, 1.3) + ' stroke-linecap="round" stroke-linejoin="round"') +
+      '</g>';
   }
 
   function numberBox(b, r) {
@@ -1212,7 +1230,14 @@
     }
 
     depth++;
+    // Top-level boxes carry their index in patcher.boxes, so a viewer can
+    // match a box across the patching and presentation drawings.
     function paint(item) {
+      var g = paintBox(item);
+      return nested ? g : '<g data-box="' + item.index + '"' + g.slice(2);
+    }
+
+    function paintBox(item) {
       var b = item.b, r = item.r, type = String(b.maxclass);
       var lines = num((presenting && b.presentation_linecount) || (!presenting && b.linecount)) || 1;
       var out;
@@ -1246,6 +1271,10 @@
           esc(title) + '"><title>Open ' + esc(title) + '</title>' + out + '</g>';
       }
       var file = !nested && fileOf(b);
+      // A codebox scrolls in place; the button in its corner opens the editor.
+      if (file && file.code != null) {
+        return '<g data-codebox="' + item.index + '">' + out + expandButton(r, item.index) + '</g>';
+      }
       if (file) {
         var what = file.name || file.title;
         out += rect(r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, 'none', 'class="mp-sub" rx="4" ' + stroke(C.accent, 1.5));
@@ -1256,7 +1285,8 @@
     }
 
     var back = items.filter(function (i) { return num(i.b.background); }).map(paint).join('');
-    var cords = presenting ? '' : (patcher.lines || []).map(function (l) { return cord(l, byId, bounds); }).join('');
+    var cords = presenting ? '' : '<g class="mp-cords">' +
+      (patcher.lines || []).map(function (l) { return cord(l, byId, bounds); }).join('') + '</g>';
     var front = items.filter(function (i) { return !num(i.b.background); }).map(paint).join('');
     depth--;
 
@@ -1270,7 +1300,7 @@
       ? color(patcher.locked_bgcolor || patcher.bgcolor, C.canvasLocked)
       : color(patcher.editing_bgcolor || patcher.bgcolor, C.canvas);
     renderInto.last = { box: area, count: items.length, canvas: canvas };
-    var out = rect(area[0], area[1], area[2], area[3], canvas) + back + cords + front;
+    var out = rect(area[0], area[1], area[2], area[3], canvas, 'class="mp-canvas"') + back + cords + front;
     defaultFont = savedFont;
     C = savedC;
     return out;
