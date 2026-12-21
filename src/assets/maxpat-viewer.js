@@ -205,6 +205,8 @@
     // Called with { name } or { code, title } when a box that opens a text
     // file or holds code is clicked.
     const onOpenFile = (options && options.onOpenFile) || function () {};
+    // Called each time the view pans or zooms.
+    const onMove = (options && options.onMove) || function () {};
     let trail = []; // [{ name, patcher, view }], outermost first
     let ctx = { images: new Map(), patchers: new Map(), theme: 'dark' };
     let full = null; // the whole drawing
@@ -246,6 +248,7 @@
 
     function zoom(factor, at) {
       if (!box) return;
+      onMove();
       const w = Math.min(full.w * 4, Math.max(60, box.w * factor));
       const f = w / box.w;
       const c = at || { x: box.x + box.w / 2, y: box.y + box.h / 2 };
@@ -315,8 +318,40 @@
       if (sub) enter(b.maxclass === 'bpatcher' ? (b.name || 'bpatcher') : (b.text || b.maxclass), sub);
     }
 
-    // Plain scrolling still scrolls the page; pinch or ctrl/cmd+wheel zooms.
+    // ----- codeboxes scroll their code in place -----
+    // g is the box's .mp-scroll group; dx, dy in patch units. Returns
+    // whether it moved.
+    function scrollCode(g, dx, dy) {
+      const frame = g.ownerSVGElement; // the box's clipping <svg>
+      const text = g.querySelector('text');
+      if (!frame || !text) return false;
+      const vw = frame.width.baseVal.value, vh = frame.height.baseVal.value;
+      const bb = text.getBBox();
+      const x0 = Number(g.dataset.x || 0), y0 = Number(g.dataset.y || 0);
+      const minX = Math.min(0, vw - (bb.x + bb.width) - 6), minY = Math.min(0, vh - (bb.y + bb.height) - 6);
+      const x = Math.max(minX, Math.min(0, x0 - dx)), y = Math.max(minY, Math.min(0, y0 - dy));
+      if (x === x0 && y === y0) return false;
+      g.dataset.x = x;
+      g.dataset.y = y;
+      g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+      return true;
+    }
+    const codeOf = (target) => {
+      const cb = target.closest && !target.closest('.mp-expand') && target.closest('[data-codebox]');
+      return cb ? cb.querySelector('.mp-scroll') : null;
+    };
+
+    // Plain scrolling still scrolls the page, or the code in a codebox under
+    // the pointer; pinch or ctrl/cmd+wheel zooms.
     stage.addEventListener('wheel', (e) => {
+      const code = box && !(e.ctrlKey || e.metaKey) && codeOf(e.target);
+      if (code) {
+        const k = scale(), unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+        const dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit / k;
+        const dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit / k;
+        if (scrollCode(code, dx, dy)) e.preventDefault();
+        return;
+      }
       if (!box || !(e.ctrlKey || e.metaKey)) return;
       e.preventDefault();
       zoom(Math.exp(Math.max(-50, Math.min(50, e.deltaY)) * 0.01), toPatch(e.clientX, e.clientY));
@@ -333,7 +368,8 @@
         pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), w: box.w };
         drag = null;
       } else if (pointers.size === 1) {
-        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub], [data-file]') };
+        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub], [data-file]'),
+          code: codeOf(e.target), last: { x: e.clientX, y: e.clientY } };
       }
     });
     stage.addEventListener('pointermove', (e) => {
@@ -350,6 +386,20 @@
       if (!drag.moved && Math.hypot(dx, dy) < 5) return;
       drag.moved = true;
       const k = scale();
+      // Dragging inside a codebox scrolls its code instead of the patch.
+      // Once the code can't scroll further, the drag pans the patch, so a
+      // codebox filling a phone screen doesn't trap it.
+      if (drag.code) {
+        const ddx = (drag.last.x - e.clientX) / k, ddy = (drag.last.y - e.clientY) / k;
+        drag.last = { x: e.clientX, y: e.clientY };
+        if (scrollCode(drag.code, ddx, ddy)) return;
+        box.x += ddx;
+        box.y += ddy;
+        onMove();
+        apply();
+        return;
+      }
+      onMove();
       box.x = drag.from.x - dx / k;
       box.y = drag.from.y - dy / k;
       apply();

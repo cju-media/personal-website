@@ -363,6 +363,9 @@ title: Max
             z-index: 1;
         }
         #max-patches-page-wrapper #patch-crumbs[hidden] { display: none; }
+        #max-patches-page-wrapper #patch-crumbs { transition: opacity 0.25s ease; }
+        #max-patches-page-wrapper #patch-crumbs.faded { opacity: 0; }
+        #max-patches-page-wrapper #patch-crumbs.faded > * { pointer-events: none; }
         #max-patches-page-wrapper #patch-crumbs > * { pointer-events: auto; }
         #max-patches-page-wrapper #patch-crumbs button {
             background: rgba(20, 20, 20, 0.85);
@@ -503,19 +506,21 @@ title: Max
         #max-patches-page-wrapper #patch-editor-code .tk-br { color: #c98dab; }
         #max-patches-page-wrapper #patch-editor-note { color: #999; padding: 16px; font: 0.9rem monospace; }
 
+        /* Only loading and error messages; empty, it takes no room. */
         #max-patches-page-wrapper #patch-status {
-            margin: -10px 0 0;
-            min-height: 1.4em;
+            margin: -6px 0 0;
+            flex-shrink: 0;
             color: #999;
             font-family: monospace;
             font-size: 0.9rem;
         }
+        #max-patches-page-wrapper #patch-status:empty { display: none; }
 
         /* Download and GitHub, side by side with room around them. */
         #max-patches-page-wrapper .patch-actions {
             display: flex;
-            gap: 16px;
-            margin: 16px 0 14px;
+            gap: 20px;
+            margin: 20px 0 14px;
             flex-shrink: 0;
         }
         #max-patches-page-wrapper .patch-actions .repo-button {
@@ -533,7 +538,7 @@ title: Max
         }
 
         @media (max-width: 768px) {
-            #max-patches-page-wrapper .patch-actions { flex-direction: column; gap: 12px; }
+            #max-patches-page-wrapper .patch-actions { flex-direction: column; gap: 18px; }
             #max-patches-page-wrapper #patch-modal-content {
                 width: 96%;
                 padding: 20px 14px;
@@ -907,10 +912,11 @@ title: Max
                             b.setAttribute('aria-pressed', String(b.dataset.view === st.view));
                             b.disabled = b.dataset.view === 'presentation' && !st.canPresent;
                         });
-                        patchStatus.textContent = st.names.join(' \u203a ') +
-                            (st.hasSubs ? ' \u00b7 click a gold outline to open it' : '') +
-                            ' \u00b7 drag to pan, pinch or ctrl+scroll to zoom';
-                    }
+                        // The name now shows over the patch; the line below is
+                        // only for loading and error messages.
+                        patchStatus.textContent = '';
+                    },
+                    onMove() { fadeCrumbs(); }
                 });
 
                 // ----- Max-style code editor for scripts and text files -----
@@ -1009,18 +1015,31 @@ title: Max
                 ['pointerdown', 'wheel', 'keydown'].forEach(type =>
                     editor.addEventListener(type, e => { if (e.key !== 'Escape') e.stopPropagation(); }));
 
-                // The path over the patch: Back, then each level to jump to.
+                // The bar over the patch steps aside while the patch is panned or
+                // zoomed, and comes back once it settles.
+                let fadeTimer = 0;
+                function fadeCrumbs() {
+                    crumbs.classList.add('faded');
+                    clearTimeout(fadeTimer);
+                    fadeTimer = setTimeout(() => crumbs.classList.remove('faded'), 1200);
+                }
+
+                // The path over the patch: its name, and inside a subpatcher
+                // Back and each level to jump to.
                 function showCrumbs(names) {
                     crumbs.textContent = '';
-                    crumbs.hidden = names.length < 2;
+                    crumbs.hidden = names.length < 1;
+                    crumbs.classList.remove('faded');
                     if (crumbs.hidden) return;
-                    const back = document.createElement('button');
-                    back.type = 'button';
-                    back.className = 'crumb-back';
-                    back.textContent = '\u2190 Back';
-                    back.title = 'Back to ' + names[names.length - 2] + ' (Esc)';
-                    back.addEventListener('click', () => goUp(names.length - 1));
-                    crumbs.append(back);
+                    if (names.length > 1) {
+                        const back = document.createElement('button');
+                        back.type = 'button';
+                        back.className = 'crumb-back';
+                        back.textContent = '\u2190 Back';
+                        back.title = 'Back to ' + names[names.length - 2] + ' (Esc)';
+                        back.addEventListener('click', () => goUp(names.length - 1));
+                        crumbs.append(back);
+                    }
                     names.forEach((name, i) => {
                         if (i) {
                             const sep = document.createElement('span');
