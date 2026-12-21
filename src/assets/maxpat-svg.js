@@ -1002,7 +1002,9 @@
       if (Object.prototype.hasOwnProperty.call(PATCH_HOSTS, name)) {
         exts = PATCH_HOSTS[name];
         var at = words.findIndex(function (w) { return /^@(patchername|file)$/i.test(w); });
-        var arg = at > 0 ? words[at + 1] : /^p(atcher)?$/.test(name) ? '' : words[1];
+        // With a patcher saved inside, the word after [p] is only its title.
+        var titled = /^p(atcher)?$/.test(name) && isPatcher(b.patcher);
+        var arg = at > 0 ? words[at + 1] : titled ? '' : words[1];
         name = arg && arg.charAt(0) !== '@' ? baseName(arg.replace(/"/g, '')) : '';
       }
     }
