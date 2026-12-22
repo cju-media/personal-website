@@ -393,8 +393,7 @@
     function openSub(g) {
       const here = trail[trail.length - 1];
       if (g.dataset.link) {
-        const le = here.patcher.boxes[Number(g.dataset.link)];
-        const url = le && MaxpatSvg.linkOf(le.box);
+        const url = MaxpatSvg.linkAt(here.patcher, Number(g.dataset.link));
         if (url) window.open(url, '_blank', 'noopener,noreferrer');
         return;
       }

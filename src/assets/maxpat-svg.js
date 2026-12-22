@@ -16,7 +16,8 @@
  *
  * Boxes that open another patcher carry data-sub="<index in patcher.boxes>";
  * subpatcherOf(box, options) returns the patcher such a box opens.
- * Message boxes that open a web page carry data-link; linkOf(box) is its URL.
+ * Message boxes that open a web page, and buttons wired to one, carry
+ * data-link; linkAt(patcher, index) is its URL.
  */
 (function (root) {
   'use strict';
@@ -1071,6 +1072,36 @@
     return /^https?:\/\/[^\s$]+$/i.test(url) ? url : null;
   }
 
+  // The web page clicking box number index opens: its own, for a message, or
+  // for a button, that of a message its bang reaches, directly or by way of
+  // other buttons and [t b]. A message only fires from its left inlet.
+  var BANGS = { button: 1, textbutton: 1, ubutton: 1 };
+  function linkAt(patcher, index) {
+    var boxes = patcher.boxes || [], first = boxes[index] && boxes[index].box;
+    if (!first || !BANGS[first.maxclass]) return linkOf(first);
+    var byId = {};
+    boxes.forEach(function (e) { if (e && e.box) byId['#' + e.box.id] = e.box; });
+    var queue = [first], seen = {};
+    seen['#' + first.id] = true;
+    while (queue.length) {
+      var from = queue.shift();
+      var trigger = from.maxclass === 'newobj' ? from.text.trim().split(/\s+/).slice(1) : null;
+      for (var i = 0; i < (patcher.lines || []).length; i++) {
+        var l = patcher.lines[i] && patcher.lines[i].patchline;
+        if (!l || !l.source || !l.destination || l.source[0] !== from.id || num(l.destination[1]) || num(l.disabled)) continue;
+        if (trigger && !/^b(ang)?$/.test(trigger[num(l.source[1])] || '')) continue;
+        var key = '#' + l.destination[0], to = byId[key];
+        if (!to || seen[key]) continue;
+        seen[key] = true;
+        var url = linkOf(to);
+        if (url) return url;
+        if (to.maxclass === 'button' ||
+            (to.maxclass === 'newobj' && /^\s*(t|trigger)\s/.test(String(to.text)))) queue.push(to);
+      }
+    }
+    return null;
+  }
+
   function ioletX(r, index, count) {
     if (count < 2) return r[0] + Math.min(IOLET_INSET, r[2] / 2);
     var inset = Math.min(IOLET_INSET, r[2] / 4);
@@ -1328,7 +1359,7 @@
         return '<g data-file="' + item.index + '" tabindex="0" role="button" aria-label="Open ' +
           esc(what) + '"><title>Open ' + esc(what) + '</title>' + out + '</g>';
       }
-      var link = !nested && linkOf(b);
+      var link = !nested && linkAt(patcher, item.index);
       if (link) {
         out += rect(r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, 'none', 'class="mp-sub" rx="4" ' + stroke(C.accent, 1.5));
         return '<g data-link="' + item.index + '" tabindex="0" role="link" aria-label="Open ' +
@@ -1384,7 +1415,7 @@
   var api = {
     render: render, hasPresentation: hasPresentation, themeOf: themeOf,
     subpatcherOf: function (b, options) { return subpatcherOf(b, options || {}); },
-    patchFilesOf: patchFilesOf, linkOf: linkOf,
+    patchFilesOf: patchFilesOf, linkAt: linkAt,
     fileOf: function (b, options) { return fileOf(b, options || {}); },
     themes: MAX_THEMES
   };
