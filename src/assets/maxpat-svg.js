@@ -16,6 +16,7 @@
  *
  * Boxes that open another patcher carry data-sub="<index in patcher.boxes>";
  * subpatcherOf(box, options) returns the patcher such a box opens.
+ * Message boxes that open a web page carry data-link; linkOf(box) is its URL.
  */
 (function (root) {
   'use strict';
@@ -1058,6 +1059,18 @@
     return null;
   }
 
+  // The web page a message box opens in Max, as in
+  // [; max launchbrowser https://example.com], or null. An address filled in
+  // while the patch runs ($1) isn't known here, and only web addresses count.
+  function linkOf(b) {
+    if (!b || b.maxclass !== 'message' || typeof b.text !== 'string') return null;
+    var m = /;\s*max\s+launchbrowser\s+"?((?:\\.|[^\s,;"\\])+)/i.exec(b.text);
+    if (!m) return null;
+    var url = m[1].replace(/\\(.)/g, '$1');
+    if (/^www\./i.test(url)) url = 'http://' + url;
+    return /^https?:\/\/[^\s$]+$/i.test(url) ? url : null;
+  }
+
   function ioletX(r, index, count) {
     if (count < 2) return r[0] + Math.min(IOLET_INSET, r[2] / 2);
     var inset = Math.min(IOLET_INSET, r[2] / 4);
@@ -1315,6 +1328,12 @@
         return '<g data-file="' + item.index + '" tabindex="0" role="button" aria-label="Open ' +
           esc(what) + '"><title>Open ' + esc(what) + '</title>' + out + '</g>';
       }
+      var link = !nested && linkOf(b);
+      if (link) {
+        out += rect(r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, 'none', 'class="mp-sub" rx="4" ' + stroke(C.accent, 1.5));
+        return '<g data-link="' + item.index + '" tabindex="0" role="link" aria-label="Open ' +
+          esc(link) + ' in a new tab"><title>Open ' + esc(link) + '</title>' + out + '</g>';
+      }
       return '<g>' + out + '</g>';
     }
 
@@ -1365,7 +1384,7 @@
   var api = {
     render: render, hasPresentation: hasPresentation, themeOf: themeOf,
     subpatcherOf: function (b, options) { return subpatcherOf(b, options || {}); },
-    patchFilesOf: patchFilesOf,
+    patchFilesOf: patchFilesOf, linkOf: linkOf,
     fileOf: function (b, options) { return fileOf(b, options || {}); },
     themes: MAX_THEMES
   };

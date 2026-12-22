@@ -389,8 +389,15 @@
       show();
     }
 
+    const CLICKABLE = '[data-sub], [data-file], [data-link]';
     function openSub(g) {
       const here = trail[trail.length - 1];
+      if (g.dataset.link) {
+        const le = here.patcher.boxes[Number(g.dataset.link)];
+        const url = le && MaxpatSvg.linkOf(le.box);
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
       if (g.dataset.file) {
         const fe = here.patcher.boxes[Number(g.dataset.file)];
         const f = fe && MaxpatSvg.fileOf(fe.box, { file: ctx.file });
@@ -483,7 +490,7 @@
         pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), w: box.w };
         drag = null;
       } else if (pointers.size === 1) {
-        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest('[data-sub], [data-file]'),
+        drag = { x: e.clientX, y: e.clientY, from: { ...box }, moved: false, sub: e.target.closest(CLICKABLE),
           code: codeOf(e.target), last: { x: e.clientX, y: e.clientY } };
       }
     });
@@ -530,7 +537,7 @@
     stage.addEventListener('pointerup', release);
     stage.addEventListener('pointercancel', release);
     stage.addEventListener('keydown', (e) => {
-      const g = e.target.closest('[data-sub], [data-file]');
+      const g = e.target.closest(CLICKABLE);
       if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSub(g); }
     });
 

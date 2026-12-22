@@ -344,10 +344,10 @@ title: Max
             flex-shrink: 0;
         }
         #max-patches-page-wrapper #patch-stage > svg { display: block; width: 100%; height: 100%; }
-        #max-patches-page-wrapper #patch-stage [data-sub] { cursor: pointer; }
+        #max-patches-page-wrapper #patch-stage :is([data-sub], [data-file], [data-link]) { cursor: pointer; }
         #max-patches-page-wrapper #patch-stage .mp-sub { opacity: 0.45; }
-        #max-patches-page-wrapper #patch-stage [data-sub]:hover .mp-sub,
-        #max-patches-page-wrapper #patch-stage [data-sub]:focus .mp-sub { opacity: 1; }
+        #max-patches-page-wrapper #patch-stage :is([data-sub], [data-file], [data-link]):hover .mp-sub,
+        #max-patches-page-wrapper #patch-stage :is([data-sub], [data-file], [data-link]):focus .mp-sub { opacity: 1; }
         #max-patches-page-wrapper #patch-stage-wrap { position: relative; flex-shrink: 0; }
         /* Shown over the patch while inside a subpatcher: a way back out. */
         #max-patches-page-wrapper #patch-crumbs {
