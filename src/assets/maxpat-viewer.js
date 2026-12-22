@@ -5,7 +5,7 @@
  *   viewer.setView('presentation' | 'patching'); viewer.back(); viewer.goTo(level);
  *   viewer.zoom(factor); viewer.fit();
  *
- * Drag pans; pinch or ctrl/cmd + wheel zooms; clicking a gold-outlined box
+ * Drag or the wheel pans; pinch or ctrl/cmd + wheel zooms; clicking a gold-outlined box
  * opens its subpatcher, abstraction or bpatcher.
  *
  *   const repo = await MaxpatViewer.repo('owner', 'name', 'branch');
@@ -83,16 +83,17 @@
     }
 
     // Without a project, prefer a top-level .maxpat named like the repo,
-    // then anything with main/master in its name, then the biggest file.
+    // then anything with main/master in its name, then the biggest file. A
+    // .rnbopat runs inside a Max patch, so it's first only with no patch.
     function guess() {
       const want = squash(name);
+      const hosts = patches.filter((f) => !/\.rnbopat$/i.test(f.path));
       let best = null, bestScore = -Infinity;
-      patches.forEach((f) => {
+      (hosts.length ? hosts : patches).forEach((f) => {
         const base = f.path.split('/').pop();
         const depth = f.path.split('/').length - 1;
         let score = Math.log(1 + f.size) - depth * 2;
         if (/\.maxpat$/i.test(base)) score += 4;
-        if (/\.rnbopat$/i.test(base)) score += 1;
         if (squash(base) === want) score += 8;
         else if (squash(base).includes(want) || want.includes(squash(base))) score += 4;
         if (/main|master/i.test(base)) score += 3;
@@ -135,12 +136,8 @@
             const b = e && e.box;
             if (!b) return;
             if (b.patcher && Array.isArray(b.patcher.boxes)) collect(b.patcher);
-            let n = '';
-            if (b.maxclass === 'bpatcher' && typeof b.name === 'string') n = b.name.split(/[\\/]/).pop();
-            else if (b.maxclass === 'newobj' && typeof b.text === 'string') n = b.text.split(/\s/)[0];
-            if (!n) return;
-            if (!PATCH_RE.test(n)) n += '.maxpat';
-            if (!seen.has(n) && byName.has(n)) { seen.add(n); wanted.push(n); }
+            const n = MaxpatSvg.patchFilesOf(b).find((f) => byName.has(f));
+            if (n && !seen.has(n)) { seen.add(n); wanted.push(n); }
           });
         })(p);
         const take = wanted.slice(0, Math.max(0, budget));
@@ -429,20 +426,49 @@
       return cb ? cb.querySelector('.mp-scroll') : null;
     };
 
-    // Plain scrolling still scrolls the page, or the code in a codebox under
-    // the pointer; pinch or ctrl/cmd+wheel zooms.
+    // The wheel pans the patch, or scrolls the code in a codebox under the
+    // pointer (shift goes sideways); pinch or ctrl/cmd+wheel zooms. One scroll
+    // gesture moves one thing: at the patch's edge it stops, and the next
+    // gesture scrolls the page; a gesture begun on the page stays there.
+    const GESTURE_GAP = 300; // ms without a wheel event that ends a gesture
+    let wheelOwner = null, wheelAt = -Infinity; // 'page', 'patch' or a code group
+    window.addEventListener('wheel', (e) => {
+      const gone = wheelOwner && wheelOwner.isConnected === false; // its patch was closed
+      if (gone || e.timeStamp - wheelAt > GESTURE_GAP) wheelOwner = null;
+      wheelAt = e.timeStamp;
+      if (!wheelOwner && !stage.contains(e.target)) wheelOwner = 'page';
+    }, { passive: true, capture: true });
+
+    function panBy(dx, dy) {
+      if (morphing) morphing();
+      const x = box.x, y = box.y;
+      box.x += dx;
+      box.y += dy;
+      apply();
+      const moved = Math.abs(box.x - x) > 0.01 || Math.abs(box.y - y) > 0.01;
+      if (moved) onMove();
+      return moved;
+    }
+
     stage.addEventListener('wheel', (e) => {
-      const code = box && !(e.ctrlKey || e.metaKey) && codeOf(e.target);
-      if (code) {
-        const k = scale(), unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
-        const dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit / k;
-        const dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit / k;
-        if (scrollCode(code, dx, dy)) e.preventDefault();
+      if (!box) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        zoom(Math.exp(Math.max(-50, Math.min(50, e.deltaY)) * 0.01), toPatch(e.clientX, e.clientY));
         return;
       }
-      if (!box || !(e.ctrlKey || e.metaKey)) return;
-      e.preventDefault();
-      zoom(Math.exp(Math.max(-50, Math.min(50, e.deltaY)) * 0.01), toPatch(e.clientX, e.clientY));
+      if (wheelOwner === 'page') return;
+      const unit = (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1) / scale();
+      const sideways = e.shiftKey && !e.deltaX;
+      const dx = (sideways ? e.deltaY : e.deltaX) * unit, dy = (sideways ? 0 : e.deltaY) * unit;
+      if (!dx && !dy) return;
+      if (!wheelOwner) {
+        const code = codeOf(e.target);
+        wheelOwner = code && scrollCode(code, dx, dy) ? code : panBy(dx, dy) ? 'patch' : 'page';
+        if (wheelOwner === 'page') return;
+      } else if (wheelOwner === 'patch') panBy(dx, dy);
+      else scrollCode(wheelOwner, dx, dy);
+      if (e.cancelable) e.preventDefault();
     }, { passive: false });
 
     const pointers = new Map();
