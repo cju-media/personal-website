@@ -1178,7 +1178,7 @@ title: Max
                 async function showPatch(path, mine) {
                     if (!currentRepo || !path) return;
                     patchStatus.textContent = 'Loading ' + path.split('/').pop() + '...';
-                    githubLink.href = currentRepo.githubUrl(path);
+                    githubLink.href = currentRepo.folderUrl(path);
                     shownPath = path;
                     downloadButton.disabled = false;
                     downloadButton.title = 'Download ' + path.split('/').pop();

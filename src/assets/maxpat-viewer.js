@@ -157,6 +157,12 @@
       files, patches: patches.map((f) => f.path), images,
       githubUrl: (path) => 'https://github.com/' + owner + '/' + name + '/blob/' + ref + '/' +
         path.split('/').map(encodeURIComponent).join('/'),
+      // The folder a file is in: the repo's own page for one at the top.
+      folderUrl: (path) => {
+        const dir = path.split('/').slice(0, -1);
+        return 'https://github.com/' + owner + '/' + name +
+          (dir.length ? '/tree/' + [...ref.split('/'), ...dir].map(encodeURIComponent).join('/') : '');
+      },
       mainPatch: async () => (await projectMain()) || guess(),
       load,
       // A Max project (.maxproj) keeps its patches, code and media together.
