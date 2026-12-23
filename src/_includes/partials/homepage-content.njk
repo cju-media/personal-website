@@ -610,7 +610,9 @@
             function initMidSection(mediaData) {
                 const perfVids = mediaData.perfVids || [];
                 const artVids = mediaData.artVids || [];
-                const avPics = mediaData.avPics || [];
+                // Clips live in their own list: other pages pick avPics by index,
+                // and the iCloud sync reorders manual links added to it.
+                const avPics = [...(mediaData.avPics || []), ...(mediaData.avVids || [])];
                 const compPics = mediaData.compPics || [];
                 const prodPics = mediaData.prodPics || [];
                 const progPics = mediaData.progPics || [];
