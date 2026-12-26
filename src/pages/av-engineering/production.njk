@@ -17,7 +17,7 @@ title: Audio/Video Engineering
     #av-production-page-wrapper .event h3 { margin: 14px 0 2px; }
     #av-production-page-wrapper .event p { margin: 0 0 8px; }
     #av-production-page-wrapper .event .event-meta {
-      font-family: 'Barlow Condensed', sans-serif; font-size: 15px; letter-spacing: .04em; color: #666;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 15px; letter-spacing: .04em; color: var(--ink-faint);
     }
     #av-production-page-wrapper .event blockquote {
       margin: 10px 0 0; padding-left: 14px; border-left: 2px solid var(--accent-content); font-style: italic;
@@ -35,10 +35,10 @@ title: Audio/Video Engineering
       {% if e.video %}
       <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{{ e.video }}" title="{{ e.title }}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>
       {% elif e.photos.length %}
-      <img class="event-cover" src="/assets/av-events/{{ e.photos[0].src }}" alt="{{ e.photos[0].caption or e.title }}" loading="lazy"{% if e.photos[0].focus %} style="object-position:{{ e.photos[0].focus }}"{% endif %}>
+      {% set cover = ("/assets/av-events/" + e.photos[0].src) | webMedia %}<img class="event-cover" src="{{ cover.src }}"{% if cover.srcset %} srcset="{{ cover.srcset }}" sizes="(max-width: 700px) 92vw, 350px"{% endif %} alt="{{ e.photos[0].caption or e.title }}" loading="lazy"{% if e.photos[0].focus %} style="object-position:{{ e.photos[0].focus }}"{% endif %}>
       {% endif %}
       {% if e.photos.length > 1 %}
-      <div class="event-more">{% for p in e.photos %}{% if not loop.first or e.video %}<a href="/assets/av-events/{{ p.src }}" target="_blank" rel="noopener"><img src="/assets/av-events/{{ p.src }}" alt="{{ p.caption or (e.title + ', photo ' + loop.index) }}" loading="lazy"></a>{% endif %}{% endfor %}</div>
+      <div class="event-more">{% for p in e.photos %}{% if not loop.first or e.video %}<a href="/assets/av-events/{{ p.src }}" target="_blank" rel="noopener">{% set thumb = ("/assets/av-events/" + p.src) | webMedia %}<img src="{{ thumb.src }}"{% if thumb.srcset %} srcset="{{ thumb.srcset }}" sizes="72px"{% endif %} alt="{{ p.caption or (e.title + ', photo ' + loop.index) }}" loading="lazy"></a>{% endif %}{% endfor %}</div>
       {% endif %}
       <h3>{{ e.title }}</h3>
       <p class="event-meta">{% if e.location %}{{ e.location }} · {% endif %}{{ e.date | string | truncate(4, true, "") }}</p>

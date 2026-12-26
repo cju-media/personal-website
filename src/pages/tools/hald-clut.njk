@@ -4,7 +4,7 @@ title: Hald CLUT
 ---
 <div id="hald-clut-page-wrapper">
     <div class="header-container">
-        <h1>
+        <h1 aria-label="Hald CLUT">
             <span class="glitch-char">H</span>
             <span class="glitch-char">A</span>
             <span class="glitch-char">L</span>
@@ -24,38 +24,38 @@ title: Hald CLUT
     </p>
 
     <div class="dropzones">
-        <div class="dropzone" id="clut-dropzone" tabindex="0" role="button" aria-label="Drop or choose a Hald CLUT image">
+        <div class="dropzone" id="clut-dropzone">
             <input type="file" id="clut-file-input" accept="image/*" hidden>
             <div class="dropzone-inner">
                 <span class="dz-icon">&#8681;</span>
-                <p class="dz-label">Drop Hald CLUT image<br>or click to browse</p>
+                <p class="dz-label" tabindex="0" role="button">Drop Hald CLUT image<br>or click to browse</p>
                 <p class="dz-hint" id="clut-filename">No CLUT loaded</p>
                 <div class="url-row">
-                    <input type="url" class="url-input" id="clut-url-input" placeholder="or paste an image link&hellip;">
+                    <input type="url" class="url-input" id="clut-url-input" aria-label="Link to a Hald CLUT image" placeholder="or paste an image link&hellip;">
                     <button class="url-btn" id="clut-url-btn" type="button">Load</button>
                 </div>
             </div>
         </div>
 
-        <div class="dropzone" id="photo-dropzone" tabindex="0" role="button" aria-label="Drop or choose an optional test photo">
+        <div class="dropzone" id="photo-dropzone">
             <input type="file" id="photo-file-input" accept="image/*" hidden>
             <div class="dropzone-inner">
                 <span class="dz-icon">&#9635;</span>
-                <p class="dz-label">Optional: drop your own photo<br>or click to browse</p>
+                <p class="dz-label" tabindex="0" role="button">Optional: drop your own photo<br>or click to browse</p>
                 <p class="dz-hint" id="photo-filename">Loading sample photo&hellip;</p>
                 <div class="source-toggle" id="source-toggle">
                     <button class="source-btn active" data-source="photo" type="button">Sample Photo</button>
                     <button class="source-btn" data-source="chart" type="button">Test Chart</button>
                 </div>
                 <div class="url-row">
-                    <input type="url" class="url-input" id="photo-url-input" placeholder="or paste an image link&hellip;">
+                    <input type="url" class="url-input" id="photo-url-input" aria-label="Link to a test photo" placeholder="or paste an image link&hellip;">
                     <button class="url-btn" id="photo-url-btn" type="button">Load</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="status" id="hald-status"></div>
+    <div class="status" id="hald-status" role="status"></div>
 
     <div class="preview-area" id="preview-area">
         <div class="preview-toggle">
@@ -118,7 +118,7 @@ title: Hald CLUT
     #hald-clut-page-wrapper .intro-text {
         text-align: center;
         line-height: 1.6;
-        color: #666;
+        color: #5e5e5e;
         max-width: 640px;
         margin: 0 auto 30px auto;
     }
@@ -143,7 +143,7 @@ title: Hald CLUT
     }
 
     #hald-clut-page-wrapper .dropzone:hover,
-    #hald-clut-page-wrapper .dropzone:focus {
+    #hald-clut-page-wrapper .dropzone:focus-within {
         border-color: #888;
         outline: none;
     }
@@ -162,7 +162,7 @@ title: Hald CLUT
         display: block;
         font-size: 1.8rem;
         margin-bottom: 8px;
-        color: #999;
+        color: #707070;
     }
 
     #hald-clut-page-wrapper .dz-label {
@@ -174,7 +174,7 @@ title: Hald CLUT
     #hald-clut-page-wrapper .dz-hint {
         margin: 0 0 10px 0;
         font-size: 0.8rem;
-        color: #999;
+        color: #707070;
         font-family: 'Courier New', Courier, monospace;
         word-break: break-all;
     }
@@ -238,7 +238,7 @@ title: Hald CLUT
         padding: 5px 10px;
         border: 1px solid #ccc;
         background: #fff;
-        color: #666;
+        color: #5e5e5e;
         cursor: pointer;
         border-radius: 12px;
         transition: background-color 0.15s, color 0.15s;
@@ -264,7 +264,7 @@ title: Hald CLUT
     }
 
     #hald-clut-page-wrapper .status.info {
-        color: #666;
+        color: #5e5e5e;
     }
 
     #hald-clut-page-wrapper .preview-area {
@@ -433,7 +433,7 @@ title: Hald CLUT
     #hald-clut-page-wrapper .actions-hint {
         text-align: center;
         font-size: 0.78rem;
-        color: #999;
+        color: #707070;
         margin: 10px 0 0 0;
     }
 
@@ -497,7 +497,7 @@ title: Hald CLUT
         // ---------- Generic drag/drop + click wiring ----------
         function wireDropzone(zone, input, onFile) {
             zone.addEventListener('click', function() { input.click(); });
-            zone.addEventListener('keydown', function(e) {
+            zone.querySelector('.dz-label').addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
             });
             input.addEventListener('change', function() {

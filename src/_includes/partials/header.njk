@@ -1,7 +1,8 @@
+<a class="skip-link" href="#after-header">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
     <a href="/" class="logo">cju.media</a>
-    <nav class="primary-nav">
+    <nav class="primary-nav" aria-label="Main">
       {% for item in nav %}
       <div class="nav-item">
         <a href="{{ item.href }}"><span class="nav-label">{{ item.label }}</span>{% if item.children %}<span class="nav-caret">▾</span>{% endif %}</a>
@@ -17,3 +18,4 @@
     </nav>
   </div>
 </header>
+<span id="after-header" tabindex="-1"></span>

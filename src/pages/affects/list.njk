@@ -4,8 +4,6 @@ title: The List
 ---
 <div id="the-list-page-wrapper">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
         /* Scoped Styles */
         #the-list-page-wrapper {
             font-family: sans-serif;
@@ -203,6 +201,10 @@ title: The List
         }
 
         #the-list-page-wrapper .close-btn {
+            background: none;
+            border: 0;
+            padding: 0;
+            line-height: 1.55;
             position: absolute;
             top: 20px;
             right: 30px;
@@ -228,7 +230,7 @@ title: The List
         }
     </style>
 
-    <h1 class="glitch-title">
+    <h1 class="glitch-title" aria-label="The List">
         <span class="span-class">T</span>
         <span class="span-class">H</span>
         <span class="span-class">E</span>
@@ -249,11 +251,11 @@ title: The List
     <div id="about-content" style="display:none; width: 100%; max-width: 800px; text-align: left; line-height: 1.6; font-size: 1.1rem;"></div>
 
     <!-- Lightbox Modal -->
-    <div id="lightbox-modal" class="lightbox">
-        <span class="close-btn">&times;</span>
+    <div id="lightbox-modal" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+        <button type="button" class="close-btn" aria-label="Close image">&times;</button>
         <div class="lightbox-content">
             <div id="lightbox-spinner" class="spinner"></div>
-            <img id="lightbox-img" src="" alt="Full view" style="display:none;">
+            <img id="lightbox-img" alt="" style="display:none;">
             <div id="lightbox-caption" class="caption"></div>
         </div>
     </div>
@@ -289,6 +291,7 @@ title: The List
                     },
 
                     loopFont(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             this.fontClasses.forEach(fontClass => span.classList.remove(fontClass));
                             const randomIndex = Math.floor(Math.random() * this.fontClasses.length);
@@ -310,6 +313,7 @@ title: The List
                     },
 
                     loopColor(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             const randomColorIndex = Math.floor(Math.random() * this.colors.length);
                             span.style.color = this.colors[randomColorIndex];
@@ -345,7 +349,7 @@ title: The List
                     script.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
                     script.onload = callback;
                     script.onerror = () => {
-                        contentContainer.innerHTML = '<div class="loading" style="color: red;">Error loading markdown parser.</div>';
+                        contentContainer.innerHTML = '<div class="loading" style="color: #b00020;">Error loading markdown parser.</div>';
                     };
                     document.head.appendChild(script);
                 }
@@ -481,7 +485,7 @@ title: The List
                             })
                             .catch(error => {
                                 console.error('Error loading about:', error);
-                                aboutContainer.innerHTML = '<div class="loading" style="color: red;">Error loading about content.</div>';
+                                aboutContainer.innerHTML = '<div class="loading" style="color: #b00020;">Error loading about content.</div>';
                             });
                     }
                 }
@@ -537,6 +541,12 @@ title: The List
                     links.forEach(link => {
                         link.setAttribute('target', '_blank');
                     });
+                    container.querySelectorAll('img').forEach(img => {
+                        img.loading = 'lazy';
+                        img.tabIndex = 0;
+                        img.setAttribute('role', 'button');
+                        img.setAttribute('aria-label', `Enlarge image${img.alt ? ': ' + img.alt : ''}`);
+                    });
                 }
 
                 function fetchAndRenderList() {
@@ -562,7 +572,7 @@ title: The List
                         })
                         .catch(error => {
                             console.error('Error loading list:', error);
-                            contentContainer.innerHTML = '<div class="loading" style="color: red;">Error loading list content.</div>';
+                            contentContainer.innerHTML = '<div class="loading" style="color: #b00020;">Error loading list content.</div>';
                         });
                 }
 
@@ -573,12 +583,15 @@ title: The List
                 const lightboxCaption = wrapper.querySelector('#lightbox-caption');
                 const closeBtn = wrapper.querySelector('.close-btn');
 
+                let returnFocusTo = null;
+
                 function openLightbox(src, altText) {
+                    returnFocusTo = document.activeElement;
+                    lightboxImg.alt = altText || '';
                     lightboxImg.style.display = 'none';
                     lightboxSpinner.style.display = 'block';
                     lightboxCaption.style.display = 'none'; // hide until loaded
 
-                    lightboxImg.src = ''; // reset
                     lightboxImg.src = src;
 
                     lightboxImg.onload = () => {
@@ -592,6 +605,12 @@ title: The List
                     };
 
                     lightbox.classList.add('active');
+                    closeBtn.focus();
+                }
+
+                function closeLightbox() {
+                    lightbox.classList.remove('active');
+                    if (returnFocusTo) returnFocusTo.focus();
                 }
 
                 // Event delegation for dynamically loaded images
@@ -601,19 +620,27 @@ title: The List
                     }
                 });
 
-                closeBtn.addEventListener('click', () => {
-                    lightbox.classList.remove('active');
-                });
-
-                lightbox.addEventListener('click', (e) => {
-                    if (e.target === lightbox) {
-                        lightbox.classList.remove('active');
+                // Same from the keyboard: setLinksTargetBlank() makes the images focusable.
+                wrapper.addEventListener('keydown', (e) => {
+                    if (e.target.tagName === 'IMG' && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        openLightbox(e.target.src, e.target.alt);
                     }
                 });
 
+                closeBtn.addEventListener('click', closeLightbox);
+
+                lightbox.addEventListener('click', (e) => {
+                    if (e.target === lightbox) closeLightbox();
+                });
+
                 document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-                        lightbox.classList.remove('active');
+                    if (!lightbox.classList.contains('active')) return;
+                    if (e.key === 'Escape') closeLightbox();
+                    // The page behind is covered, so keep Tab on the close button.
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        closeBtn.focus();
                     }
                 });
 

@@ -4,7 +4,7 @@ title: Video Art Highlights
 ---
 <div id="video-art-highlights-page-wrapper">
         <div class="text-block1">
-            <h1>
+            <h1 aria-label="Video Art">
                 <span class="span-class">V</span>
                 <span class="span-class">I</span>
                 <span class="span-class">D</span>
@@ -24,6 +24,7 @@ title: Video Art Highlights
             <hr>
         </div>
         <span></span><span></span><span></span><span></span>
+  <script src="/assets/lazy-video.js"></script>
   <script>
     // Wait for full load: the video elements below need their metadata
     // before the reel logic can size and sequence them.
@@ -42,6 +43,7 @@ title: Video Art Highlights
         };
 
         function changeFontRandomly(span) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             if (!span.dataset.original) {
                 span.dataset.original = span.innerText;
             }
@@ -63,6 +65,7 @@ title: Video Art Highlights
         }
 
         function changeColorRandomly(span) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const randomColorIndex = Math.floor(Math.random() * colors.length);
             span.style.color = colors[randomColorIndex];
             const interval = Math.floor(Math.random() * (1500 - 800 + 1)) + 800;
@@ -75,42 +78,36 @@ title: Video Art Highlights
             changeColorRandomly(span);
         });
 
-     var videos = [
-        "https://media.cju.media/video-art/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p.mp4",
-        "https://media.cju.media/video-art/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size.mov",
-        "https://media.cju.media/video-art/Screen-Recording-2023-01-30-at-13338-PM.mov",
-        "https://media.cju.media/video-art/visuals2-H264-Proxy-half-size.mov",
-        "https://media.cju.media/video-art/Demon-Visuals-copy-H264-Proxy-half-size.mov",
-        "https://media.cju.media/video-art/rainbow-H264-Proxy-half-size.mov",
-        "https://media.cju.media/video-art/Reel-1.mov",
-        "https://media.cju.media/video-art/Reel-3.mov",
-        "https://media.cju.media/video-art/Reel-2.mov"
-
-      ]
+     // The reel's clips are listed under "videoArt" in src/_data/media.json;
+     // webMedia swaps in their web-sized copies when there are any.
+     var videos = [{% for link in media.videoArt %}{{ link | webMedia | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %}]
 
       document.getElementsByTagName('video')[0].volume = 0
       
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function loadClip(video, clip) {
+        if (reducedMotion) video.autoplay = false; // hold on the first frame
+        if (clip.poster) video.poster = clip.poster;
+        siteVideo.setSource(video, clip.src, clip.small);
+      }
+
       // Fisher-Yates shuffle
       for (let i = videos.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [videos[i], videos[j]] = [videos[j], videos[i]];
       }
 
-      var video = videos[0]
       var myVideo = document.getElementById("myVideo")
-      myVideo.src = video
+      loadClip(myVideo, videos[0])
       
-      var video2 = videos[1]
       var myVideo2 = document.getElementById("myVideo2")
-      myVideo2.src = video2
+      loadClip(myVideo2, videos[1])
 
-      var video3 = videos[2]
       var myVideo3 = document.getElementById("myVideo3")
-      myVideo3.src = video3
+      loadClip(myVideo3, videos[2])
       
-      var video4 = videos[3]
       var myVideo4 = document.getElementById("myVideo4")
-      myVideo4.src = video4
+      loadClip(myVideo4, videos[3])
 
       // --- FLY-IN ANIMATION LOGIC ---
       const videoElements = [myVideo, myVideo2, myVideo3, myVideo4];
@@ -155,7 +152,6 @@ title: Video Art Highlights
       
       videoElements.forEach(v => {
         v.addEventListener("loadedmetadata", function () {
-          console.log(v.duration)
           v.muted = true
           if (v.autoplay) {
             v.play().catch(() => {})
@@ -169,8 +165,6 @@ title: Video Art Highlights
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
     .font1 {
         font-family: Arial, sans-serif;
     }
@@ -324,12 +318,12 @@ title: Video Art Highlights
   <section>
 
     <div class="image-container1">
-      <video playsinline autoplay id="myVideo"></video>
-      <video playsinline autoplay id="myVideo2"></video>
+      <video autoplay muted playsinline id="myVideo" aria-label="Video art clip"></video>
+      <video autoplay muted playsinline id="myVideo2" aria-label="Video art clip"></video>
     </div>
       <div class="image-container2">
-      <video autoplay playsinline id="myVideo3"></video>
-      <video autoplay playsinline id="myVideo4"></video>
+      <video autoplay muted playsinline id="myVideo3" aria-label="Video art clip"></video>
+      <video autoplay muted playsinline id="myVideo4" aria-label="Video art clip"></video>
     </div>
   </section>
 </div>

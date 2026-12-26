@@ -1,3 +1,9 @@
+const fs = require("fs");
+
+// Read on every use so `npm start` picks up a fresh optimize_media.py run.
+const mediaVariants = () =>
+  JSON.parse(fs.readFileSync(`${__dirname}/src/_data/mediaVariants.json`, "utf8"));
+
 module.exports = function (eleventyConfig) {
   // Static passthroughs — CSS and any images/media placed in src/assets ship
   // as-is. Explicit {source: target} form, because these folders sit outside
@@ -18,8 +24,31 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "personal/photos/images": "assets/photos/images" });
   // Photos for the Selected Events section (see src/_data/selectedEvents.js).
   eleventyConfig.addPassthroughCopy({ "av-events/images": "assets/av-events/images" });
-  // Cloudflare Pages reads _redirects from the output root.
+  // Web-sized copies of photos and videos, made by optimize_media.py.
+  eleventyConfig.addPassthroughCopy({ "assets/optimized": "media" });
+  // Cloudflare reads _redirects and _headers from the output root.
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
+  eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
+
+  // Turns an original's address (as written in media.json, or its path on
+  // this site) into what a page should load: the copies listed in
+  // mediaVariants.json, or the original itself when it has none yet.
+  eleventyConfig.addFilter("webMedia", (url) => {
+    const entry = mediaVariants()[url];
+    if (!entry || entry.original) {
+      return { type: /\.(mp4|mov|webm)(\?.*)?$/i.test(url) ? "video" : "image", src: url };
+    }
+    if (entry.type === "video") {
+      const { type, src, small, poster, width, height } = entry;
+      return { type, src, small, poster, width, height };
+    }
+    const { type, width, height, variants } = entry;
+    return {
+      type, width, height,
+      src: (variants.find((v) => v.width >= 1280) || variants[variants.length - 1]).src,
+      srcset: variants.map((v) => `${v.src} ${v.width}w`).join(", "),
+    };
+  });
 
   return {
     dir: {

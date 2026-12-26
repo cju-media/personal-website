@@ -165,7 +165,7 @@ resilience, with a rebuild trigger on those repos changing — not done yet.)
 
   Changes to these files appear once the site deploys. The hourly photo sync
   (`update-photos.yml`) starts a deploy itself when it commits new photos.
-- **Fonts**: free Google Font substitutes (`Cormorant SC`, `Barlow Condensed`)
+- **Fonts**: free Google Font substitutes (`Cormorant SC`, `Barlow Condensed`, served from `src/assets/fonts/`)
   stand in for the real site's paid Adobe fonts, which were served through the
   previous host's own Typekit account.
 - **Content gaps** noted with `stub-note` above.
@@ -177,3 +177,18 @@ resilience, with a rebuild trigger on those repos changing — not done yet.)
   content page — intentionally
   left out of the new sitemap. The AV Engineering page keeps linking to it
   by URL, same as the live site does today.
+
+## Photos and videos
+
+Originals stay where they are: iCloud album items in `assets/content/`, the
+gallery in `personal/photos/images/`, older files on `media.cju.media`. Pages
+don't load them directly. `optimize_media.py` makes web-sized copies in
+`assets/optimized/` (served at `/media/`): WebP photos at up to three widths,
+and for each video a silent MP4, a smaller one for phones and a still. The
+list of copies is `src/_data/mediaVariants.json`, and the `webMedia` filter in
+`eleventy.config.js` looks files up there. Anything without copies falls back
+to its original.
+
+The nightly iCloud sync runs the script after downloading, so new album items,
+gallery photos and event photos are picked up within a day. To run it by hand,
+see the top of `optimize_media.py`.

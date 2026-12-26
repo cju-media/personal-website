@@ -5,8 +5,6 @@ title: Web Development
 <!-- Web Development Projects Page Fragment -->
 <div id="webdev-page-wrapper">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
         /* Scoped Styles */
         #webdev-page-wrapper {
             font-family: sans-serif;
@@ -80,7 +78,6 @@ title: Web Development
             font-size: 0.9rem;
             font-family: inherit;
             color: inherit;
-            outline: none;
         }
 
         #webdev-page-wrapper #sort-select:hover {
@@ -153,7 +150,7 @@ title: Web Development
     </style>
 
     <div class="text-block1">
-        <h1>
+        <h1 aria-label="Web Development">
             <span class="span-class">W</span>
             <span class="span-class">E</span>
             <span class="span-class">B</span>
@@ -234,6 +231,7 @@ title: Web Development
                     },
 
                     loopFont(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             // Change Font
                             this.fontClasses.forEach(fontClass => span.classList.remove(fontClass));
@@ -258,6 +256,7 @@ title: Web Development
                     },
 
                     loopColor(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             // Change Color
                             const randomColorIndex = Math.floor(Math.random() * this.colors.length);
@@ -399,7 +398,7 @@ title: Web Development
                     })
                     .catch(error => {
                         console.error('Error fetching Web Development projects:', error);
-                        repoListContainer.innerHTML = `<div class="loading" style="color: red;">Error loading Web Development projects. Please try again later.</div>`;
+                        repoListContainer.innerHTML = `<div class="loading" style="color: #b00020;">Error loading Web Development projects. Please try again later.</div>`;
                     });
             }
 

@@ -4,7 +4,7 @@ title: Photos
 ---
 <div id="personal-photos-wrapper">
     <div class="header-container">
-        <h1>
+        <h1 aria-label="Photos">
             <span class="glitch-char">P</span>
             <span class="glitch-char">H</span>
             <span class="glitch-char">O</span>
@@ -28,17 +28,17 @@ title: Photos
         </a>
     </div>
 
-    <div id="loading-message">Loading photos...</div>
+    <div id="loading-message" role="status">Loading photos...</div>
     <div id="photos-grid" class="photos-grid">
         <!-- Photos will be injected here -->
     </div>
 
     <!-- Lightbox Modal -->
-    <div id="lightbox-modal" class="lightbox">
-        <span class="close-btn">&times;</span>
+    <div id="lightbox-modal" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <button type="button" class="close-btn" aria-label="Close photo">&times;</button>
         <div class="lightbox-content">
             <div id="lightbox-spinner" class="spinner"></div>
-            <img id="lightbox-img" src="" alt="Full view" style="display:none;">
+            <img id="lightbox-img" alt="" style="display:none;">
             <video id="lightbox-video" controls style="display:none;"></video>
             <div id="lightbox-caption" class="caption"></div>
         </div>
@@ -65,7 +65,7 @@ title: Photos
     /* Glitch Title Styles */
     #personal-photos-wrapper h1 {
         text-align: center;
-        font-size: 3rem;
+        font-size: min(9.5vw, 3rem); /* keeps the title on one line on phones */
         margin-bottom: 40px;
         letter-spacing: 0.2em;
         font-weight: normal;
@@ -101,14 +101,13 @@ title: Photos
         background-color: white;
         font-family: inherit;
         font-size: inherit;
-        outline: none;
         cursor: pointer;
     }
 
     #personal-photos-wrapper .icloud-button {
         display: inline-block;
         padding: 8px 20px;
-        background-color: #007aff;
+        background-color: #0067d6;
         color: white;
         text-decoration: none;
         border-radius: 20px;
@@ -123,12 +122,17 @@ title: Photos
 
     /* Grid Layout */
     #personal-photos-wrapper .photos-grid {
+        min-height: 100vh; /* the footer waits below instead of being pushed down */
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
         gap: 20px;
     }
 
     #personal-photos-wrapper .photo-item {
+        display: block;
+        width: 100%;
+        padding: 0;
+        font: inherit;
         position: relative;
         overflow: hidden;
         aspect-ratio: 1 / 1;
@@ -220,6 +224,10 @@ title: Photos
     }
 
     #personal-photos-wrapper .close-btn {
+        background: none;
+        border: 0;
+        padding: 0;
+        line-height: 1.55;
         position: absolute;
         top: 20px;
         right: 30px;
@@ -269,6 +277,7 @@ title: Photos
     };
 
     function changeFontRandomly(span) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (!span.dataset.original) {
             span.dataset.original = span.innerText;
         }
@@ -290,6 +299,7 @@ title: Photos
     }
 
     function changeColorRandomly(span) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const randomColorIndex = Math.floor(Math.random() * colors.length);
         span.style.color = colors[randomColorIndex];
         const interval = Math.floor(Math.random() * (1500 - 800 + 1)) + 800;
@@ -310,6 +320,8 @@ title: Photos
 
     // REPO CONFIG
     const REPO_BASE = '/assets/photos/';
+    // Web-sized copies made by optimize_media.py (src/_data/galleryCopies.js).
+    const COPIES = {{ galleryCopies | dump | safe }};
     const JSON_URL = REPO_BASE + 'photos.json';
 
     let allPhotos = [];
@@ -318,22 +330,25 @@ title: Photos
         grid.innerHTML = ''; // Clear current grid
 
         photos.forEach(photo => {
-            const item = document.createElement('div');
+            const item = document.createElement('button');
+            item.type = 'button';
             item.className = 'photo-item';
 
             const src = REPO_BASE + photo.src;
+            const copies = COPIES[photo.src];
             const thumb = photo.thumb ? (REPO_BASE + photo.thumb) : src;
 
             const img = document.createElement('img');
-            img.src = thumb;
-            // Use high-res image for high-DPI (Retina) mobile screens
-            // 342w is the typical derivative width, 2048w is the master width
-            img.srcset = `${thumb} 342w, ${src} 2048w`;
-            // On mobile (<600px), use 100vw, otherwise use approx 300px (grid item size)
-            img.sizes = "(max-width: 600px) 100vw, 300px";
-            img.alt = photo.caption || 'Photo';
+            // Lazy first: set after src, the browser may already have started.
             img.loading = 'lazy';
+            img.decoding = 'async';
             img.onload = () => img.classList.add('loaded');
+            // On mobile (<600px), use 92vw, otherwise use approx 300px (grid item size)
+            img.sizes = "(max-width: 600px) 92vw, 300px";
+            // Without copies: 342w is the typical derivative width, 2048w is the master width
+            img.srcset = copies ? copies.srcset : `${thumb} 342w, ${src} 2048w`;
+            img.src = thumb;
+            img.alt = photo.caption || `Photo from ${new Date(photo.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`;
 
             item.appendChild(img);
 
@@ -347,7 +362,7 @@ title: Photos
             }
 
             item.addEventListener('click', () => {
-                openLightbox(photo, src, isVideo);
+                openLightbox(photo, copies ? copies.full : src, isVideo, img.alt);
             });
 
             grid.appendChild(item);
@@ -396,7 +411,7 @@ title: Photos
         .catch(err => {
             console.error(err);
             loadingMsg.textContent = "Error loading gallery.";
-            loadingMsg.style.color = "red";
+            loadingMsg.style.color = "#b00020";
         });
 
     // --- LIGHTBOX ---
@@ -407,15 +422,19 @@ title: Photos
     const lightboxSpinner = wrapper.querySelector('#lightbox-spinner');
     const closeBtn = wrapper.querySelector('.close-btn');
 
-    function openLightbox(photo, src, isVideo) {
+    let returnFocusTo = null;
+
+    function openLightbox(photo, src, isVideo, alt) {
+        returnFocusTo = document.activeElement;
         lightboxImg.style.display = 'none';
         lightboxVideo.style.display = 'none';
         lightboxSpinner.style.display = 'block'; // Show spinner
         lightboxVideo.pause();
 
         // Reset src to avoid showing previous image while loading
-        lightboxImg.src = '';
-        lightboxVideo.src = '';
+        lightboxImg.removeAttribute('src');
+        lightboxImg.alt = alt;
+        lightboxVideo.removeAttribute('src');
 
         if (isVideo) {
             lightboxVideo.src = src;
@@ -443,25 +462,30 @@ title: Photos
 
         lightboxCaption.textContent = photo.caption || '';
         lightbox.classList.add('active');
+        closeBtn.focus();
     }
 
-    closeBtn.addEventListener('click', () => {
+    function closeLightbox() {
         lightbox.classList.remove('active');
         lightboxVideo.pause();
-    });
+        if (returnFocusTo) returnFocusTo.focus();
+    }
+
+    closeBtn.addEventListener('click', closeLightbox);
 
     lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) {
-            lightbox.classList.remove('active');
-            lightboxVideo.pause();
-        }
+        if (e.target === lightbox) closeLightbox();
     });
 
     // Close on Escape key
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('active')) {
-            lightbox.classList.remove('active');
-            lightboxVideo.pause();
+        if (!lightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        // The page behind is covered, so keep Tab on the close button (a
+        // video's own controls stay reachable).
+        if (e.key === 'Tab' && lightboxVideo.style.display === 'none') {
+            e.preventDefault();
+            closeBtn.focus();
         }
     });
 
