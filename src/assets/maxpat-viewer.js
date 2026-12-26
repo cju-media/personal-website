@@ -30,6 +30,7 @@
   // GitHub's tree API lists the repo in one request but allows 60 an hour
   // per visitor; jsDelivr's listing has no such limit, so it is the fallback.
   async function listFiles(owner, repo, ref) {
+    let limited = false;
     try {
       const res = await fetch('https://api.github.com/repos/' + encodeURIComponent(owner) + '/' +
         encodeURIComponent(repo) + '/git/trees/' + encodeURIComponent(ref) + '?recursive=1');
@@ -37,10 +38,13 @@
         const data = await res.json();
         return data.tree.filter((f) => f.type === 'blob').map((f) => ({ path: f.path, size: f.size || 0 }));
       }
+      limited = res.status === 403 || res.status === 429;
     } catch (e) { /* try jsDelivr */ }
     const res = await fetch('https://data.jsdelivr.com/v1/packages/gh/' + encodeURIComponent(owner) + '/' +
-      encodeURIComponent(repo) + '@' + encodeURIComponent(ref) + '?structure=flat');
-    if (!res.ok) throw new Error('could not list the files in ' + repo);
+      encodeURIComponent(repo) + '@' + encodeURIComponent(ref) + '?structure=flat').catch(() => null);
+    if (!res || !res.ok) {
+      throw new Error(limited ? 'GitHub\'s hourly limit was reached, try again later' : 'could not list the files in ' + repo);
+    }
     const data = await res.json();
     return data.files.map((f) => ({ path: f.name.replace(/^\//, ''), size: f.size || 0 }));
   }
