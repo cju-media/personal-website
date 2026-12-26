@@ -975,6 +975,458 @@
     ],
     "width": 2048
   },
+  "https://media.cju.media/homepage/CameronJohnston_0041.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0041-39a44ea9",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0041-39a44ea9-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0041-39a44ea9-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0041-39a44ea9-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/CameronJohnston_0204.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0204-b1955482",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0204-b1955482-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0204-b1955482-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0204-b1955482-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/CameronJohnston_0217.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0217-8e20753e",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0217-8e20753e-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0217-8e20753e-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0217-8e20753e-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/CameronJohnston_0253.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0253-407f4a07",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0253-407f4a07-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0253-407f4a07-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0253-407f4a07-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/CameronJohnston_0284.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0284-14f53924",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0284-14f53924-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0284-14f53924-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0284-14f53924-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/CameronJohnston_0336.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0336-917c12d5",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0336-917c12d5-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0336-917c12d5-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0336-917c12d5-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/CameronJohnston_0412.JPG": {
+    "height": 3000,
+    "stem": "headshots/CameronJohnston_0412-02b56df7",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/headshots/CameronJohnston_0412-02b56df7-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0412-02b56df7-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/headshots/CameronJohnston_0412-02b56df7-2001.webp",
+        "width": 2001
+      }
+    ],
+    "width": 2001
+  },
+  "https://media.cju.media/homepage/IMG_0660.jpg": {
+    "height": 1875,
+    "stem": "avPics/IMG_0660-bd131a0e",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/avPics/IMG_0660-bd131a0e-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/avPics/IMG_0660-bd131a0e-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/avPics/IMG_0660-bd131a0e-2048.webp",
+        "width": 2048
+      }
+    ],
+    "width": 2500
+  },
+  "https://media.cju.media/homepage/IMG_2197.jpg": {
+    "height": 1875,
+    "stem": "avPics/IMG_2197-27117a73",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/avPics/IMG_2197-27117a73-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/avPics/IMG_2197-27117a73-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/avPics/IMG_2197-27117a73-2048.webp",
+        "width": 2048
+      }
+    ],
+    "width": 2500
+  },
+  "https://media.cju.media/homepage/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size.mov": {
+    "height": 540,
+    "poster": "/media/artVids/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size-443e349d-poster.webp",
+    "src": "/media/artVids/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size-443e349d.mp4",
+    "stem": "artVids/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size-443e349d",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/Screen-Recording-2023-01-30-at-13338-PM.mov": {
+    "height": 440,
+    "poster": "/media/artVids/Screen-Recording-2023-01-30-at-13338-PM-f9aac5a8-poster.webp",
+    "src": "/media/artVids/Screen-Recording-2023-01-30-at-13338-PM-f9aac5a8.mp4",
+    "stem": "artVids/Screen-Recording-2023-01-30-at-13338-PM-f9aac5a8",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/composer1.png": {
+    "height": 776,
+    "stem": "compPics/composer1-871fe23e",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/compPics/composer1-871fe23e-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/compPics/composer1-871fe23e-1144.webp",
+        "width": 1144
+      }
+    ],
+    "width": 1144
+  },
+  "https://media.cju.media/homepage/composer2.png": {
+    "height": 904,
+    "stem": "compPics/composer2-7b56f99f",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/compPics/composer2-7b56f99f-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/compPics/composer2-7b56f99f-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/compPics/composer2-7b56f99f-1574.webp",
+        "width": 1574
+      }
+    ],
+    "width": 1574
+  },
+  "https://media.cju.media/homepage/conductor.png": {
+    "height": 1364,
+    "stem": "condPics/conductor-5ae7c4c4",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/condPics/conductor-5ae7c4c4-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/condPics/conductor-5ae7c4c4-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/condPics/conductor-5ae7c4c4-2046.webp",
+        "width": 2046
+      }
+    ],
+    "width": 2046
+  },
+  "https://media.cju.media/homepage/performer1.mov": {
+    "height": 540,
+    "poster": "/media/perfVids/performer1-e885c364-poster.webp",
+    "src": "/media/perfVids/performer1-e885c364.mp4",
+    "stem": "perfVids/performer1-e885c364",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/performer2.mov": {
+    "height": 540,
+    "poster": "/media/perfVids/performer2-eb4369e2-poster.webp",
+    "src": "/media/perfVids/performer2-eb4369e2.mp4",
+    "stem": "perfVids/performer2-eb4369e2",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/performer3.mov": {
+    "height": 540,
+    "poster": "/media/perfVids/performer3-2efdac78-poster.webp",
+    "src": "/media/perfVids/performer3-2efdac78.mp4",
+    "stem": "perfVids/performer3-2efdac78",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/performer4.mov": {
+    "height": 540,
+    "poster": "/media/perfVids/performer4-2bc77165-poster.webp",
+    "src": "/media/perfVids/performer4-2bc77165.mp4",
+    "stem": "perfVids/performer4-2bc77165",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/performer5.mov": {
+    "height": 540,
+    "poster": "/media/perfVids/performer5-2fd1a4e0-poster.webp",
+    "src": "/media/perfVids/performer5-2fd1a4e0.mp4",
+    "stem": "perfVids/performer5-2fd1a4e0",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/homepage/producer.png": {
+    "height": 1474,
+    "stem": "prodPics/producer-d85c08c3",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/prodPics/producer-d85c08c3-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/prodPics/producer-d85c08c3-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/prodPics/producer-d85c08c3-2048.webp",
+        "width": 2048
+      }
+    ],
+    "width": 2196
+  },
+  "https://media.cju.media/homepage/programmer.png": {
+    "height": 738,
+    "stem": "progPics/programmer-433d48d6",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/progPics/programmer-433d48d6-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/progPics/programmer-433d48d6-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/progPics/programmer-433d48d6-1562.webp",
+        "width": 1562
+      }
+    ],
+    "width": 1562
+  },
+  "https://media.cju.media/homepage/sound1.png": {
+    "height": 656,
+    "stem": "soundPics/sound1-894d1104",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/soundPics/sound1-894d1104-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/soundPics/sound1-894d1104-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/soundPics/sound1-894d1104-2000.webp",
+        "width": 2000
+      }
+    ],
+    "width": 2000
+  },
+  "https://media.cju.media/homepage/sound2.png": {
+    "height": 690,
+    "stem": "soundPics/sound2-c55b4e6a",
+    "type": "image",
+    "variants": [
+      {
+        "src": "/media/soundPics/sound2-c55b4e6a-640.webp",
+        "width": 640
+      },
+      {
+        "src": "/media/soundPics/sound2-c55b4e6a-1280.webp",
+        "width": 1280
+      },
+      {
+        "src": "/media/soundPics/sound2-c55b4e6a-2048.webp",
+        "width": 2048
+      }
+    ],
+    "width": 2088
+  },
+  "https://media.cju.media/homepage/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p.mp4": {
+    "height": 540,
+    "poster": "/media/artVids/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p-a8372cfb-poster.webp",
+    "src": "/media/artVids/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p-a8372cfb.mp4",
+    "stem": "artVids/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p-a8372cfb",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/Demon-Visuals-copy-H264-Proxy-half-size.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/Demon-Visuals-copy-H264-Proxy-half-size-6fe676a8-poster.webp",
+    "src": "/media/videoArt/Demon-Visuals-copy-H264-Proxy-half-size-6fe676a8.mp4",
+    "stem": "videoArt/Demon-Visuals-copy-H264-Proxy-half-size-6fe676a8",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/Reel-1.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/Reel-1-c01658f2-poster.webp",
+    "src": "/media/videoArt/Reel-1-c01658f2.mp4",
+    "stem": "videoArt/Reel-1-c01658f2",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/Reel-2.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/Reel-2-4deda2f9-poster.webp",
+    "src": "/media/videoArt/Reel-2-4deda2f9.mp4",
+    "stem": "videoArt/Reel-2-4deda2f9",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/Reel-3.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/Reel-3-b3135801-poster.webp",
+    "src": "/media/videoArt/Reel-3-b3135801.mp4",
+    "stem": "videoArt/Reel-3-b3135801",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size-3d38999d-poster.webp",
+    "src": "/media/videoArt/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size-3d38999d.mp4",
+    "stem": "videoArt/Screen-Recording-2023-01-26-at-11152-PM-HD-1080p-H264-Proxy-half-size-3d38999d",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/Screen-Recording-2023-01-30-at-13338-PM.mov": {
+    "height": 440,
+    "poster": "/media/videoArt/Screen-Recording-2023-01-30-at-13338-PM-3473d19a-poster.webp",
+    "src": "/media/videoArt/Screen-Recording-2023-01-30-at-13338-PM-3473d19a.mp4",
+    "stem": "videoArt/Screen-Recording-2023-01-30-at-13338-PM-3473d19a",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/rainbow-H264-Proxy-half-size.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/rainbow-H264-Proxy-half-size-bbbf9ec0-poster.webp",
+    "src": "/media/videoArt/rainbow-H264-Proxy-half-size-bbbf9ec0.mp4",
+    "stem": "videoArt/rainbow-H264-Proxy-half-size-bbbf9ec0",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/visuals2-H264-Proxy-half-size.mov": {
+    "height": 540,
+    "poster": "/media/videoArt/visuals2-H264-Proxy-half-size-19631534-poster.webp",
+    "src": "/media/videoArt/visuals2-H264-Proxy-half-size-19631534.mp4",
+    "stem": "videoArt/visuals2-H264-Proxy-half-size-19631534",
+    "type": "video",
+    "width": 960
+  },
+  "https://media.cju.media/video-art/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p.mp4": {
+    "height": 540,
+    "poster": "/media/videoArt/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p-ced70203-poster.webp",
+    "src": "/media/videoArt/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p-ced70203.mp4",
+    "stem": "videoArt/yt5sio-args-piece-for-processed-algorthmic-piano-and-video-1080p-ced70203",
+    "type": "video",
+    "width": 960
+  },
   "https://raw.githubusercontent.com/cju-media/personal-website/main/assets/content/artVids/B36F6EAA-DF9A-4ED3-9EA2-937947E5167D.mp4": {
     "height": 720,
     "poster": "/media/artVids/B36F6EAA-DF9A-4ED3-9EA2-937947E5167D-e63ae772-poster.webp",
