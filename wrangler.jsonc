@@ -4,11 +4,14 @@
   // exactly, so deploys update it rather than creating a second Worker.
   "name": "cju-media",
   "compatibility_date": "2025-01-01",
-  // Pure static site — no Worker script, just serve the Eleventy build
-  // output. This was previously only configured in the dashboard (not
+  // Static site: serve the Eleventy build output. The one script,
+  // src/worker.js, only runs for recordings and scores (see there). This was previously only configured in the dashboard (not
   // committed anywhere), which is why `npx wrangler deploy` had no
   // reliable instructions for what to actually deploy.
+  "main": "src/worker.js",
   "assets": {
-    "directory": "_site"
+    "directory": "_site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/assets/scores/*"]
   }
 }

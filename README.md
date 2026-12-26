@@ -139,15 +139,44 @@ committed directly alongside the page instead:
 | `/tools/hald-clut/` | sample photo from `raw.githack.com` | `src/assets/hald-clut-sample-photo.jpg` |
 | `/music/sound-artist/` | RNBO patch + audio samples from GitHub raw | `src/assets/sound-artist/` |
 | `/affects/photos/` | `photos.json` + images from `raw.githack.com` | `personal/photos/`, copied to `/assets/photos/` at build time |
+| Arrangements, Originals, Media Scores | file list, READMEs and PDFs of the `cju-media/Scores` repo, from GitHub and a CDN | `scores/`, copied to `/assets/scores/` at build time (see below) |
 | `/tools/stream-setup/` | PDF from `raw.githack.com` | `stream-setup/streamSetup.pdf`, copied to `/assets/streamSetup.pdf` at build time |
 
-**What's intentionally still a live fetch:** Arrangements, Originals, Media
-Scores, The Way, and The List pull their listings from the separate
-`cju-media/Scores` / `cju-media/The-List` repos; the Max/Programming pages
-pull from the GitHub API directly. That's by design — new content there
-shouldn't require a commit to this repo. (Currently client-side fetches at
-page load; could move to Eleventy build-time data fetches later for speed/
-resilience, with a rebuild trigger on those repos changing — not done yet.)
+**What's intentionally still a live fetch:** The Way and The List pull their
+listings from the separate `cju-media/Scores` / `cju-media/The-List` repos;
+the Max/Programming pages pull from the GitHub API directly. That's by design
+— new content there shouldn't require a commit to this repo.
+
+## A page for every work
+
+Every folder in `Originals/`, `Arrangements/` and `Media Scores/` in the
+[Scores](https://github.com/cju-media/Scores) repo gets its own page, such as
+`/music/originals/dark-stars/`, and a button on its list. To add one, add a
+folder there. Nothing needs editing here:
+
+- **`sync-scores.yml`** runs hourly. It runs `scores/sync_scores.py`, which
+  copies each work's README, PDFs and recordings into `scores/`. If anything
+  changed, it commits the copy and deploys. To skip the wait, run it by hand
+  from the Actions tab.
+- **`src/_data/works.js`** turns that copy into page data, and
+  `src/pages/music/work.njk` is the page. Builds never contact GitHub, so they
+  work when it is down.
+
+What the page takes from a work's folder:
+
+| In the folder | On the page |
+|---|---|
+| `README.md` | Notes. A line like `#String Quartet` is a tag for the filter and is not shown. |
+| A PDF at the top level, preferably named "Full score" | Score viewer |
+| PDFs in `Parts/` | Parts |
+| Audio files, in any subfolder | Player. MP3 and M4A are used as they are. Other formats, and files over 24 MiB, are converted to MP3. |
+
+A Google Drive link in the README is shown only while the folder has no
+recording. A page's URL comes from the folder's name, so renaming the folder
+changes the URL.
+
+`src/worker.js` serves the files under `/assets/scores/`, because Cloudflare's
+plain file serving can't send part of a file, which Safari needs to play audio.
 
 ## What's still open
 
@@ -161,6 +190,7 @@ resilience, with a rebuild trigger on those repos changing — not done yet.)
   |---|---|---|
   | `resume/resume.pdf` | `/assets/resume.pdf` | Resume |
   | `stream-setup/streamSetup.pdf` | `/assets/streamSetup.pdf` | Stream Setup |
+  | `scores/files/` | `/assets/scores/` | The page of each work |
   | `personal/photos/photos.json`, `personal/photos/images/` | `/assets/photos/` | Photos |
 
   Changes to these files appear once the site deploys. The hourly photo sync

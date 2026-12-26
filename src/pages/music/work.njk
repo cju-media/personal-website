@@ -1,0 +1,245 @@
+---
+layout: base.njk
+pagination:
+  data: works
+  size: 1
+  alias: work
+  addAllPagesToCollections: true
+permalink: "{{ work.url }}"
+eleventyComputed:
+  title: "{{ work.title | safe }}"
+  description: "{{ work.description | safe }}"
+---
+<!-- One page per work in the Scores repo. The data comes from src/_data/works.js. -->
+<div id="work-page-wrapper">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
+
+        #work-page-wrapper {
+            font-family: sans-serif;
+            max-width: 1000px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #work-page-wrapper .font1 { font-family: Arial, sans-serif !important; }
+        #work-page-wrapper .font2 { font-family: Times New Roman, serif !important; }
+        #work-page-wrapper .font3 { font-family: Courier New, monospace !important; }
+        #work-page-wrapper .font4 { font-family: essay-text, monospace !important; }
+        #work-page-wrapper .font5 { font-family: 'Playfair Display', serif !important; }
+        #work-page-wrapper .font6 { font-family: 'VT323', monospace !important; transform: scale(1.1); }
+
+        #work-page-wrapper .back-link {
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        #work-page-wrapper .back-link:hover { text-decoration: underline; }
+
+        #work-page-wrapper h1 {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            column-gap: 0.6em;
+            margin: 30px 0 40px;
+            font-size: clamp(1.6rem, 5vw, 3rem);
+            line-height: 1.2;
+        }
+
+        #work-page-wrapper .word { white-space: nowrap; }
+
+        #work-page-wrapper .span-class {
+            display: inline-block;
+            width: 0.8em;
+            text-align: center;
+            vertical-align: bottom;
+        }
+
+        #work-page-wrapper section { margin-bottom: 40px; }
+
+        #work-page-wrapper h2 {
+            margin: 0 0 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+
+        #work-page-wrapper .panel {
+            background: #333;
+            color: #ddd;
+            padding: 20px;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+
+        #work-page-wrapper .notes > :first-child { margin-top: 0; }
+        #work-page-wrapper .notes > :last-child { margin-bottom: 0; }
+        #work-page-wrapper .notes h2 { color: #fff; font-family: inherit; }
+        #work-page-wrapper .notes a { color: #4da6ff; }
+        #work-page-wrapper .notes a:hover { text-decoration: underline; }
+
+        #work-page-wrapper figure { margin: 0; }
+        #work-page-wrapper figure + figure { margin-top: 20px; }
+        #work-page-wrapper figcaption { margin-bottom: 8px; }
+        #work-page-wrapper audio { display: block; width: 100%; }
+
+        #work-page-wrapper .score-viewer {
+            height: 85vh;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #e6e6e6;
+            overflow-y: auto;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        #work-page-wrapper .score-message {
+            color: #666;
+            font-family: monospace;
+            text-align: center;
+        }
+
+        #work-page-wrapper .score-page {
+            margin: 0 auto 20px;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        #work-page-wrapper .score-page canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #work-page-wrapper .repo-button {
+            display: block;
+            padding: 15px 20px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #work-page-wrapper .repo-button:hover {
+            background-color: #555;
+            transform: scale(1.02);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        #work-page-wrapper .score-viewer + .repo-button { margin-top: 20px; }
+
+        #work-page-wrapper .button-char {
+            display: inline-block;
+            width: 0.6em;
+            text-align: center;
+            vertical-align: bottom;
+            white-space: pre;
+        }
+
+        #work-page-wrapper .parts-tools {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        #work-page-wrapper .parts-tools button {
+            padding: 8px 14px;
+            background: #333;
+            color: #ccc;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        #work-page-wrapper .parts-tools button:hover,
+        #work-page-wrapper .parts-tools button[aria-pressed="true"] {
+            background: #555;
+            color: #fff;
+        }
+
+        #work-page-wrapper .parts-tools button:disabled {
+            cursor: progress;
+            opacity: 0.7;
+        }
+
+        #work-page-wrapper .parts-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            #work-page-wrapper .panel { padding: 20px 15px; }
+            #work-page-wrapper .score-viewer { height: 80vh; }
+        }
+    </style>
+
+    <a class="back-link" href="{{ work.sectionUrl }}">&larr; {{ work.sectionLabel }}</a>
+
+    <div class="text-block1">
+        <h1 aria-label="{{ work.title }}">
+            {%- for word in work.title.split(" ") %}
+            <span class="word" aria-hidden="true">{% for char in word | list %}<span class="span-class">{{ char }}</span>{% endfor %}</span>
+            {%- endfor %}
+        </h1>
+    </div>
+
+    {% if work.notesHtml %}
+    <section class="panel notes">
+        {{ work.notesHtml | safe }}
+    </section>
+    {% endif %}
+
+    {% if work.audio.length %}
+    <section>
+        <h2>Listen</h2>
+        <div class="panel">
+            {% for track in work.audio %}
+            <figure>
+                {% if track.label %}<figcaption>{{ track.label }}</figcaption>{% endif %}
+                <audio controls preload="metadata" src="{{ track.url }}" aria-label="{{ work.title }}{% if track.label %}, {{ track.label }}{% endif %}"></audio>
+            </figure>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if work.scoreUrl %}
+    <section>
+        <h2>Score</h2>
+        <div class="score-viewer" data-pdf="{{ work.scoreUrl }}" tabindex="0" role="region" aria-label="Score of {{ work.title }}">
+            <div class="score-message">Loading score...</div>
+        </div>
+        <a class="repo-button" href="{{ work.scoreUrl }}" target="_blank" rel="noopener noreferrer">Open Score in New Tab</a>
+    </section>
+    {% endif %}
+
+    {% if work.parts.length %}
+    <section class="parts" data-title="{{ work.title }}">
+        <h2>Parts</h2>
+        <div class="parts-tools">
+            <button type="button" data-sort="score" aria-pressed="true">Score order</button>
+            <button type="button" data-sort="alpha" aria-pressed="false">A-Z</button>
+            <button type="button" class="download-all">Download all</button>
+        </div>
+        <div class="parts-list">
+            {% for part in work.parts %}
+            <a class="repo-button" href="{{ part.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ part.label }}" data-label="{{ part.label }}" data-filename="{{ part.filename }}">{% for char in part.label | list %}<span class="button-char" aria-hidden="true">{{ char }}</span>{% endfor %}</a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <a class="repo-button" href="{{ work.githubUrl }}" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+
+    <script src="/assets/music-works.js"></script>
+    {% if work.scoreUrl or work.parts.length %}<script src="/assets/music-work-page.js"></script>{% endif %}
+</div>
