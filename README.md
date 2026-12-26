@@ -151,10 +151,7 @@ resilience, with a rebuild trigger on those repos changing — not done yet.)
 
 - **The legacy top-level folders in the repo root**: the pre-rebuild page
   HTML has been removed, since `src/` replaced it (it is still in the git
-  history). A few files whose use is unclear were left for a decision:
-  `sound-artist/rnboTest.html`, `personal/list/about/about.html` and
-  `personal/list/images/`. The Max/RNBO source patches and samples in
-  `sound-artist/` stay too.
+  history). The Max/RNBO source patches and samples in `sound-artist/` stay.
   **Some of these folders are still load-
   bearing**, because live pages fetch their media over `raw.githack.com`:
   `personal/photos/` (Photos) and `stream-setup/streamSetup.pdf` (Stream
