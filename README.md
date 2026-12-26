@@ -70,8 +70,9 @@ See the original explanation below — unchanged from the first prototype:
 
 ## Migration status — what moved where
 
-**Ported from this repo's existing page-fragment files** (content
-unchanged, just re-homed and given front matter):
+**Ported from this repo's original page-fragment files** (content
+unchanged, just re-homed and given front matter). The originals have since
+been removed from the repo and live on in the git history:
 
 | New page | Ported from |
 |---|---|
@@ -148,26 +149,20 @@ resilience, with a rebuild trigger on those repos changing — not done yet.)
 
 ## What's still open
 
-- **The legacy top-level folders in the repo root** (`Scores/`, `avengineering/`,
-  `programming/`, `max/`, `stream-setup/`, `scales/`, `harvard-sentences/`,
-  `videoArt/`, `personal/`, `resume/`) hold the pre-rebuild page fragments.
-  The old host no longer renders them — `cameronjohnston.xyz` now 301s every
-  path to `cju.media`, so none of its code blocks run — and the page HTML is
-  fully superseded by `src/`. **But some of these folders are still load-
+- **The legacy top-level folders in the repo root**: the pre-rebuild page
+  HTML has been removed, since `src/` replaced it (it is still in the git
+  history). A few files whose use is unclear were left for a decision:
+  `sound-artist/rnboTest.html`, `personal/list/about/about.html` and
+  `personal/list/images/`. The Max/RNBO source patches and samples in
+  `sound-artist/` stay too.
+  **Some of these folders are still load-
   bearing**, because live pages fetch their media over `raw.githack.com`:
   `personal/photos/` (Photos) and `stream-setup/streamSetup.pdf` (Stream
   Setup). `resume/resume.pdf` is also load-bearing, but differently: the
-  build copies it to `/assets/resume.pdf`, which the Resume page serves. Retire the HTML, keep the
-  media, or move the media into `src/assets/` first.
-- **Outbound links to the old domain**: `bio-content.njk` and `press.njk`
-  still link to `cameronjohnston.xyz/music/<work>` pages. Those redirect to
-  `cju.media/music/<work>`, which does not exist here — they 404. Needs either
-  per-work pages or redirect rules.
+  build copies it to `/assets/resume.pdf`, which the Resume page serves.
 - **Fonts**: free Google Font substitutes (`Cormorant SC`, `Barlow Condensed`)
   stand in for the real site's paid Adobe fonts, which were served through the
   previous host's own Typekit account.
-- **Forms**: the "Contact" / "Subscribe" footer links are placeholders —
-  they still need a real form backend (e.g. Formspree).
 - **Content gaps** noted with `stub-note` above.
 - **`Utilities/`** is dev scaffolding (a loader template, a glitch-text
   design reference), never a live page — intentionally left out of the new

@@ -6,14 +6,11 @@ it does, applied live in the browser — no upload, no server round-trip.
 
 ## How it works
 
-- `hald-clut.html` is the static HTML fragment — scoped styles, a glitch
-  title matching the rest of the site, and a self-contained Hald CLUT engine.
-  This fragment is superseded: the live page is `src/pages/tools/hald-clut.njk`,
-  built and deployed with the rest of the site. This copy is kept as the
-  pre-rebuild reference.
-- `sample-photo.jpg` is the bundled default test photo (1200px, ~130KB).
-  The live page no longer fetches it over the network — it serves its own
-  copy from `src/assets/hald-clut-sample-photo.jpg`.
+- The page is `src/pages/tools/hald-clut.njk`, built and deployed with the
+  rest of the site — scoped styles, a glitch title matching the other pages,
+  and a self-contained Hald CLUT engine.
+- `src/assets/hald-clut-sample-photo.jpg` is the bundled default test photo
+  (1200px, ~130KB).
   It's a real, previously-published photo of Cameron already used elsewhere
   on the site, chosen for its mixed colored stage lighting and skin tones —
   good for judging what a LUT does to both.
