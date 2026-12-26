@@ -11,6 +11,11 @@ module.exports = function (eleventyConfig) {
   // dropped) but is served from our own domain. It used to load over
   // raw.githack.com, whose CDN kept serving a stale copy after updates.
   eleventyConfig.addPassthroughCopy({ "resume/resume.pdf": "assets/resume.pdf" });
+  // Same arrangement for the Stream Setup PDF and the Photos gallery: the
+  // files stay where exports and update-photos.yml write them.
+  eleventyConfig.addPassthroughCopy({ "stream-setup/streamSetup.pdf": "assets/streamSetup.pdf" });
+  eleventyConfig.addPassthroughCopy({ "personal/photos/photos.json": "assets/photos/photos.json" });
+  eleventyConfig.addPassthroughCopy({ "personal/photos/images": "assets/photos/images" });
   // Photos for the Selected Events section (see src/_data/selectedEvents.js).
   eleventyConfig.addPassthroughCopy({ "av-events/images": "assets/av-events/images" });
   // Cloudflare Pages reads _redirects from the output root.

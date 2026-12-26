@@ -138,6 +138,8 @@ committed directly alongside the page instead:
 | Homepage | `assets/media.json` from GitHub raw | `src/_data/media.json`, inlined into the page at build time (the iCloud sync writes this file directly) |
 | `/tools/hald-clut/` | sample photo from `raw.githack.com` | `src/assets/hald-clut-sample-photo.jpg` |
 | `/music/sound-artist/` | RNBO patch + audio samples from GitHub raw | `src/assets/sound-artist/` |
+| `/affects/photos/` | `photos.json` + images from `raw.githack.com` | `personal/photos/`, copied to `/assets/photos/` at build time |
+| `/tools/stream-setup/` | PDF from `raw.githack.com` | `stream-setup/streamSetup.pdf`, copied to `/assets/streamSetup.pdf` at build time |
 
 **What's intentionally still a live fetch:** Arrangements, Originals, Media
 Scores, The Way, and The List pull their listings from the separate
@@ -152,11 +154,17 @@ resilience, with a rebuild trigger on those repos changing — not done yet.)
 - **The legacy top-level folders in the repo root**: the pre-rebuild page
   HTML has been removed, since `src/` replaced it (it is still in the git
   history). The Max/RNBO source patches and samples in `sound-artist/` stay.
-  **Some of these folders are still load-
-  bearing**, because live pages fetch their media over `raw.githack.com`:
-  `personal/photos/` (Photos) and `stream-setup/streamSetup.pdf` (Stream
-  Setup). `resume/resume.pdf` is also load-bearing, but differently: the
-  build copies it to `/assets/resume.pdf`, which the Resume page serves.
+  **Some of these folders are still load-bearing**, because the build copies media out of them and serves it from
+  our own domain (see `eleventy.config.js`):
+
+  | Source | Served at | Used by |
+  |---|---|---|
+  | `resume/resume.pdf` | `/assets/resume.pdf` | Resume |
+  | `stream-setup/streamSetup.pdf` | `/assets/streamSetup.pdf` | Stream Setup |
+  | `personal/photos/photos.json`, `personal/photos/images/` | `/assets/photos/` | Photos |
+
+  Changes to these files appear once the site deploys. The hourly photo sync
+  (`update-photos.yml`) starts a deploy itself when it commits new photos.
 - **Fonts**: free Google Font substitutes (`Cormorant SC`, `Barlow Condensed`)
   stand in for the real site's paid Adobe fonts, which were served through the
   previous host's own Typekit account.
