@@ -1,0 +1,60 @@
+name: Sync Scores
+
+on:
+  schedule:
+    # Run every hour, half an hour away from update-photos.yml so that the two
+    # don't push at the same time
+    - cron: '30 * * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scores/sync_scores.py'
+      - '.github/workflows/sync-scores.yml'
+
+concurrency:
+  group: sync-scores
+  cancel-in-progress: false
+
+jobs:
+  sync-scores:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required to push changes
+    outputs:
+      changes_detected: ${{ steps.commit.outputs.changes_detected }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Converts recordings that aren't already a web-sized MP3
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Copy works from the Scores repo
+        run: python3 scores/sync_scores.py
+
+      - name: Commit and Push Changes
+        id: commit
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Automated: Sync works from the Scores repo"
+          file_pattern: "scores/scores.json scores/files"
+          branch: main
+
+  # A push made with GITHUB_TOKEN does not trigger cloudflare_deploy.yml, so
+  # call it directly when the sync actually committed something.
+  deploy:
+    needs: sync-scores
+    if: needs.sync-scores.outputs.changes_detected == 'true'
+    uses: ./.github/workflows/cloudflare_deploy.yml
+    secrets: inherit

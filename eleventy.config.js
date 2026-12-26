@@ -18,6 +18,20 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "personal/photos/images": "assets/photos/images" });
   // Photos for the Selected Events section (see src/_data/selectedEvents.js).
   eleventyConfig.addPassthroughCopy({ "av-events/images": "assets/av-events/images" });
+  // Scores, parts and recordings copied from the Scores repo by
+  // scores/sync_scores.py, and the libraries that the work pages use.
+  eleventyConfig.addPassthroughCopy({ "scores/files": "assets/scores" });
+  eleventyConfig.addPassthroughCopy({
+    "node_modules/pdfjs-dist/build/pdf.min.js": "assets/vendor/pdf.min.js",
+    "node_modules/pdfjs-dist/build/pdf.worker.min.js": "assets/vendor/pdf.worker.min.js",
+    "node_modules/jszip/dist/jszip.min.js": "assets/vendor/jszip.min.js",
+  });
+
+  // The tags used by one section's works, for its filter.
+  eleventyConfig.addFilter("workTags", (works, section) =>
+    [...new Set(works.filter((work) => work.section === section).flatMap((work) => work.tags))].sort()
+  );
+
   // Cloudflare Pages reads _redirects from the output root.
   eleventyConfig.addPassthroughCopy({ "src/_redirects": "_redirects" });
 

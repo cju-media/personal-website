@@ -1,0 +1,91 @@
+---
+layout: base.njk
+pagination:
+  data: works
+  size: 1
+  alias: work
+  addAllPagesToCollections: true
+permalink: "{{ work.url }}"
+eleventyComputed:
+  title: "{{ work.title | safe }}"
+  description: "{{ work.description | safe }}"
+---
+<!-- One page per work in the Scores repo. The data comes from src/_data/works.js.
+     The lists also show the contents of #work in a pop-up. -->
+<div id="work-page-wrapper">
+    <style>
+        #work-page-wrapper {
+            max-width: 1000px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #work-page-wrapper .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        #work-page-wrapper .back-link:hover { text-decoration: underline; }
+    </style>
+    {% include "partials/work-card-style.njk" %}
+
+    <a class="back-link" href="{{ work.sectionUrl }}">&larr; {{ work.sectionLabel }}</a>
+
+    <div id="work">
+        <article class="work-card">
+            <h1 class="card-title">{{ work.title }}</h1>
+
+            {% if work.notesHtml %}
+            <div class="panel notes">
+                {{ work.notesHtml | safe }}
+            </div>
+            {% endif %}
+
+            {% if work.audio.length %}
+            <div class="panel">
+                {% for track in work.audio %}
+                <figure>
+                    {% if track.label %}<figcaption>{{ track.label }}</figcaption>{% endif %}
+                    <audio controls preload="metadata" src="{{ track.url }}" aria-label="{{ work.title }}{% if track.label %}, {{ track.label }}{% endif %}"></audio>
+                </figure>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if work.scoreUrl %}
+            <div class="score-viewer" data-pdf="{{ work.scoreUrl }}" tabindex="0" role="region" aria-label="Score of {{ work.title }}">
+                <div class="score-message">Loading score...</div>
+            </div>
+            <a class="repo-button" href="{{ work.scoreUrl }}" target="_blank" rel="noopener noreferrer">Open Score in New Tab</a>
+            {% endif %}
+            {% if work.parts.length %}
+            <button type="button" class="repo-button open-parts" aria-haspopup="dialog">Parts</button>
+            {% endif %}
+            <a class="repo-button" href="{{ work.githubUrl }}" target="_blank" rel="noopener noreferrer">Open in GitHub</a>
+        </article>
+
+        {% if work.parts.length %}
+        <div class="parts-overlay" data-title="{{ work.title }}" tabindex="-1" hidden>
+            <div class="parts-card" role="dialog" aria-modal="true" aria-label="{{ work.title }}: parts">
+                <button type="button" class="card-close" aria-label="Close">&times;</button>
+                <h2 class="card-title">{{ work.title }} — Parts</h2>
+                <div class="parts-tools">
+                    <button type="button" data-sort="score" aria-pressed="true">Score order</button>
+                    <button type="button" data-sort="alpha" aria-pressed="false">A-Z</button>
+                    <button type="button" class="download-all">Download all</button>
+                </div>
+                <div class="parts-list">
+                    {% for part in work.parts %}
+                    <a class="repo-button" href="{{ part.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ part.label }}" data-label="{{ part.label }}" data-filename="{{ part.filename }}">{% for char in part.label | list %}<span class="button-char" aria-hidden="true">{{ char }}</span>{% endfor %}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="/assets/work-card.js"></script>
+    <script src="/assets/music-works.js"></script>
+</div>

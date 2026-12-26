@@ -125,13 +125,8 @@ title: Media Scores
             text-align: center;
             vertical-align: bottom;
         }
-
-        #media-scores-page-wrapper .loading {
-            font-family: monospace;
-            color: #666;
-            font-size: 1.2rem;
-        }
     </style>
+    {% include "partials/work-card-style.njk" %}
 
     <div class="text-block1">
         <h1>
@@ -158,188 +153,11 @@ title: Media Scores
         </div>
 
         <div id="button-container">
-            <div class="loading">Loading media scores...</div>
+            {% set section = "media-scores" %}
+            {% include "partials/work-list.njk" %}
         </div>
     </div>
 
-    <script>
-        (function() {
-            function initMediaScores() {
-                // Prevent double initialization
-                if (window.mediaScoresInitialized) return;
-                window.mediaScoresInitialized = true;
-
-                // Glitch Effect Logic
-                const wrapper = document.getElementById('media-scores-page-wrapper');
-                if (!wrapper) return; // Guard clause
-
-                const Glitch = {
-                    fontClasses: ['font1', 'font2', 'font3', 'font4', 'font5', 'font6'],
-                    colors: ['#2F4F4F', '#4B0082', '#8B0000', '#000080', '#556B2F', '#8B4513', '#2E0854', '#191970'],
-                    katakanaMap: {
-                        'A': 'ア', 'B': 'ブ', 'C': 'ク', 'D': 'デ', 'E': 'エ',
-                        'F': 'フ', 'G': 'グ', 'H': 'ハ', 'I': 'イ', 'J': 'ジ',
-                        'K': 'ケ', 'L': 'ル', 'M': 'ム', 'N': 'ン', 'O': 'オ',
-                        'P': 'プ', 'Q': 'キュ', 'R': 'ラ', 'S': 'ス', 'T': 'ト',
-                        'U': '牛', 'V': 'ヴ', 'W': 'ワ', 'X': 'クス', 'Y': 'ヤ', 'Z': 'ズ'
-                    },
-
-                    start(span, enableColor = true) {
-                        if (!span.dataset.original) {
-                            span.dataset.original = span.innerText;
-                        }
-                        // Skip if it's a space/empty
-                        if (!span.innerText.trim()) return;
-
-                        this.loopFont(span);
-                        if (enableColor) {
-                            this.loopColor(span);
-                        }
-                    },
-
-                    stop(span) {
-                        clearTimeout(span._fontTimeout);
-                        clearTimeout(span._colorTimeout);
-                        this.reset(span);
-                    },
-
-                    reset(span) {
-                        if (span.dataset.original) {
-                            span.innerText = span.dataset.original;
-                        }
-                        span.style.color = ''; // Reset to inherited
-                        this.fontClasses.forEach(c => span.classList.remove(c));
-                    },
-
-                    loopFont(span) {
-                        const tick = () => {
-                            // Change Font
-                            this.fontClasses.forEach(fontClass => span.classList.remove(fontClass));
-                            const randomIndex = Math.floor(Math.random() * this.fontClasses.length);
-                            span.classList.add(this.fontClasses[randomIndex]);
-
-                            // Chance to change to Katakana
-                            if (Math.random() < 0.05) {
-                                const originalChar = span.dataset.original.toUpperCase();
-                                if (this.katakanaMap[originalChar]) {
-                                    span.innerText = this.katakanaMap[originalChar];
-                                }
-                            } else {
-                                span.innerText = span.dataset.original;
-                            }
-
-                            // Schedule next tick
-                            const interval = Math.floor(Math.random() * (700 - 300 + 1)) + 300;
-                            span._fontTimeout = setTimeout(tick, interval);
-                        };
-                        tick();
-                    },
-
-                    loopColor(span) {
-                        const tick = () => {
-                            // Change Color
-                            const randomColorIndex = Math.floor(Math.random() * this.colors.length);
-                            span.style.color = this.colors[randomColorIndex];
-
-                            // Schedule next tick
-                            const interval = Math.floor(Math.random() * (1500 - 800 + 1)) + 800;
-                            span._colorTimeout = setTimeout(tick, interval);
-                        };
-                        tick();
-                    }
-                };
-
-                // Initialize Title Spans (Continuous)
-                const titleSpans = wrapper.querySelectorAll('.text-block1 .span-class');
-                titleSpans.forEach(span => {
-                    Glitch.start(span);
-                });
-
-                // Fetch GitHub Directory using git trees API
-                const container = wrapper.querySelector('#button-container');
-                const apiUrl = 'https://api.github.com/repos/cju-media/Scores/git/trees/main?recursive=1';
-                const repoUrlBase = 'https://github.com/cju-media/Scores/tree/main/Media%20Scores/';
-
-                fetch(apiUrl)
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error(`GitHub API Error: ${response.statusText}`);
-                        }
-                        return response.json();
-                    })
-                    .then(data => {
-                        container.innerHTML = ''; // Clear loading message
-
-                        const tree = data.tree || [];
-                        const directoriesData = {};
-
-                        tree.forEach(item => {
-                            if (item.path.startsWith('Media Scores/')) {
-                                const relativePath = item.path.substring(13); // Remove 'Media Scores/' prefix
-                                const parts = relativePath.split('/');
-
-                                if (parts.length > 0) {
-                                    const dirName = parts[0];
-                                    if (dirName && dirName !== '') {
-                                        if (!directoriesData[dirName]) {
-                                            directoriesData[dirName] = { files: [], path: dirName };
-                                        }
-                                    }
-                                }
-                            }
-                        });
-
-                        const directories = Object.values(directoriesData);
-
-                        if (directories.length === 0) {
-                            container.innerHTML = '<div class="loading">No media scores found.</div>';
-                            return;
-                        }
-
-                        directories.forEach(dir => {
-                            const link = document.createElement('a');
-                            link.href = repoUrlBase + encodeURIComponent(dir.path);
-                            link.className = 'repo-button';
-                            link.target = '_blank';
-                            link.rel = 'noopener noreferrer';
-
-                            // Build spans for button text
-                            const text = dir.path;
-                            for (let char of text) {
-                                const span = document.createElement('span');
-                                span.textContent = char;
-                                span.className = 'button-char';
-                                // Pre-set original for Glitch object logic
-                                span.dataset.original = char;
-                                link.appendChild(span);
-                            }
-
-                            // Interactive Glitch on Hover
-                            link.addEventListener('mouseenter', () => {
-                                const chars = link.querySelectorAll('.button-char');
-                                chars.forEach(span => Glitch.start(span, false)); // false = disable color glitch
-                            });
-
-                            link.addEventListener('mouseleave', () => {
-                                const chars = link.querySelectorAll('.button-char');
-                                chars.forEach(span => Glitch.stop(span));
-                            });
-
-                            container.appendChild(link);
-                        });
-                    })
-                    .catch(error => {
-                        console.error('Error fetching media scores:', error);
-                        container.innerHTML = `<div class="loading" style="color: red;">Error loading media scores. Please try again later.</div>`;
-                    });
-            }
-
-            // Initialization logic
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initMediaScores);
-            } else {
-                initMediaScores();
-            }
-        })();
-    </script>
+    <script src="/assets/work-card.js"></script>
+    <script src="/assets/music-works.js"></script>
 </div>

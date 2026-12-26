@@ -1,0 +1,5 @@
+{#- One button per work in `section`. The letters are separate spans so that
+    /assets/music-works.js can glitch them. -#}
+{% for work in works %}{% if work.section == section %}
+            <a class="repo-button" href="{{ work.url }}" aria-label="{{ work.title }}" data-title="{{ work.title }}" data-tags="{{ work.tags | join("|") }}">{% for char in work.title | list %}<span class="button-char" aria-hidden="true">{{ char }}</span>{% endfor %}</a>
+{% endif %}{% endfor %}
