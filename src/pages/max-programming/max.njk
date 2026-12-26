@@ -1139,6 +1139,18 @@ title: Max
                     });
                 }
 
+                // One listing per repo and visit: GitHub allows 60 API requests
+                // an hour, so reopening a patch shouldn't spend another.
+                const listings = new Map();
+                function listingOf(repo) {
+                    if (!listings.has(repo.name)) {
+                        const listing = MaxpatViewer.repo('cju-media', repo.name, repo.default_branch);
+                        listing.catch(() => listings.delete(repo.name)); // let a retry ask again
+                        listings.set(repo.name, listing);
+                    }
+                    return listings.get(repo.name);
+                }
+
                 async function showReadme(repo, mine) {
                     const description = repo.description
                         ? `<p class="patch-description"></p>` : '';
@@ -1146,14 +1158,15 @@ title: Max
                     if (repo.description) modalText.querySelector('.patch-description').textContent = repo.description;
                     const readmeBox = modalText.querySelector('.readme');
                     try {
-                        // Most repos use README.md; the API finds other spellings.
-                        let res = await fetch(`https://raw.githubusercontent.com/${repo.full_name}/${repo.default_branch}/README.md`);
-                        if (!res.ok) {
-                            res = await fetch(`https://api.github.com/repos/${repo.full_name}/readme`,
-                                { headers: { Accept: 'application/vnd.github.raw' } });
-                        }
+                        // The file listing says how the README is spelled, if there
+                        // is one. Without a listing, try the usual name.
+                        const listing = await listingOf(repo).catch(() => null);
+                        const readme = listing
+                            ? (listing.files.find(f => /^readme(\.(md|markdown|txt))?$/i.test(f.path)) || {}).path
+                            : 'README.md';
+                        const res = readme && await fetch(MaxpatViewer.rawUrl('cju-media', repo.name, repo.default_branch, readme));
                         if (mine !== modalRequest) return;
-                        if (!res.ok) {
+                        if (!res || !res.ok) {
                             readmeBox.innerHTML = repo.description ? '' : '<div class="muted">No README for this patch.</div>';
                             return;
                         }
@@ -1195,7 +1208,7 @@ title: Max
 
                 async function showPatches(repo, mine) {
                     try {
-                        const found = await MaxpatViewer.repo('cju-media', repo.name, repo.default_branch);
+                        const found = await listingOf(repo);
                         if (mine !== modalRequest) return;
                         currentRepo = found;
                         showZip(found, []);
@@ -1221,6 +1234,8 @@ title: Max
                     }
                 }
 
+                let modalPushed = false; // whether opening the modal added a history entry
+
                 function openPatchModal(repo, options) {
                     const mine = ++modalRequest;
                     currentRepo = null;
@@ -1240,7 +1255,8 @@ title: Max
 
                     modal.style.display = 'flex';
                     document.body.style.overflow = 'hidden';
-                    if (!(options && options.keepHash)) history.pushState(null, '', '#' + encodeURIComponent(repo.name));
+                    modalPushed = !(options && options.keepHash);
+                    if (modalPushed) history.pushState(null, '', '#' + encodeURIComponent(repo.name));
                     modal.querySelector('#patch-modal-content').scrollTop = 0;
                     modal.querySelector('#patch-modal-close').focus();
 
@@ -1253,9 +1269,16 @@ title: Max
                     modal.style.display = 'none';
                     document.body.style.overflow = '';
                     viewer.clear(); depth = 0; showCrumbs([]);
-                    if (window.location.hash) {
-                        history.replaceState(null, '', window.location.pathname + window.location.search);
-                    }
+                    if (!window.location.hash) return;
+                    // Leave the history entries the modal and its subpatchers
+                    // added, so the browser's Back isn't spent on them later.
+                    const added = ((history.state && history.state.patchDepth) || 1) - (modalPushed ? 0 : 1);
+                    if (added > 0) history.go(-added);
+                    else dropHash();
+                }
+
+                function dropHash() {
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
                 }
 
                 modal.querySelector('#patch-modal-close').addEventListener('click', closePatchModal);
@@ -1270,7 +1293,11 @@ title: Max
                 });
                 // The browser's Back button closes the modal it opened.
                 window.addEventListener('popstate', () => {
-                    if (modal.style.display !== 'flex') return;
+                    if (modal.style.display !== 'flex') {
+                        // Closed from inside a subpatcher of a linked patch.
+                        if (window.location.hash) dropHash();
+                        return;
+                    }
                     if (!window.location.hash) { closePatchModal(); return; }
                     // Back (or Forward) across subpatcher entries.
                     const level = (history.state && history.state.patchDepth) || 1;
@@ -1279,16 +1306,39 @@ title: Max
                     followingHistory = false;
                 });
 
-                // Fetch GitHub Repos (Fetch ALL user repos then filter)
-                // Using per_page=100 to get maximum items. Pagination might be needed if > 100 repos.
-                const apiUrl = 'https://api.github.com/users/cju-media/repos?per_page=100';
+                // Every public repo, 100 to a page. The last good list is kept in the
+                // browser and shown when GitHub can't be asked, such as after its
+                // limit of 60 requests an hour.
+                const LIST_KEY = 'maxPatchRepos';
 
-                fetch(apiUrl)
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error(`GitHub API Error: ${response.statusText}`);
-                        }
-                        return response.json();
+                async function fetchRepos() {
+                    const repos = [];
+                    for (let page = 1; ; page++) {
+                        const res = await fetch(`https://api.github.com/users/cju-media/repos?per_page=100&page=${page}`);
+                        if (!res.ok) throw new Error(`GitHub API error ${res.status}`);
+                        const batch = await res.json();
+                        repos.push(...batch);
+                        if (batch.length < 100) return repos;
+                    }
+                }
+
+                function saveRepos(repos) {
+                    const kept = repos.map(({ name, full_name, html_url, description, topics, language,
+                        default_branch, pushed_at, created_at }) => ({ name, full_name, html_url, description,
+                        topics, language, default_branch, pushed_at, created_at }));
+                    try { localStorage.setItem(LIST_KEY, JSON.stringify(kept)); } catch (e) { /* storage is off or full */ }
+                }
+
+                function savedRepos() {
+                    try { return JSON.parse(localStorage.getItem(LIST_KEY)); } catch (e) { return null; }
+                }
+
+                fetchRepos()
+                    .then(repos => { saveRepos(repos); return repos; }, error => {
+                        const saved = savedRepos();
+                        if (!saved) throw error;
+                        console.warn('Showing the saved list of patches:', error);
+                        return saved;
                     })
                     .then(data => {
                         // 'data' is the array of repos directly for users/repos endpoint
@@ -1321,14 +1371,16 @@ title: Max
 
                         // #repo-name in the URL opens that repo's modal
                         if (window.location.hash) {
-                            const wanted = decodeURIComponent(window.location.hash.substring(1)).toLowerCase();
+                            let wanted = window.location.hash.substring(1);
+                            try { wanted = decodeURIComponent(wanted); } catch (e) { /* a stray % */ }
+                            wanted = wanted.toLowerCase();
                             const match = allRepos.find(r => r.name.toLowerCase() === wanted);
                             if (match) openPatchModal(match, { keepHash: true });
                         }
                     })
                     .catch(error => {
                         console.error('Error fetching Max patches:', error);
-                        repoListContainer.innerHTML = `<div class="loading" style="color: red;">Error loading Max patches. Please try again later.</div>`;
+                        repoListContainer.innerHTML = `<div class="loading">Could not load the list from GitHub, which limits how often it can be asked. Try again in an hour, or <a href="https://github.com/cju-media?tab=repositories&amp;language=max" target="_blank" rel="noopener noreferrer">see the patches on GitHub</a>.</div>`;
                     });
             }
 
