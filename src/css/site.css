@@ -1,7 +1,9 @@
 /* ---------- Fonts ----------
    The Google Fonts files, served from our own domain (src/assets/fonts) so
    text does not wait on two more servers. A browser downloads a file only
-   when a page uses that family, weight and alphabet. */
+   when a page uses that family, weight and alphabet. They are not preloaded:
+   on a slow phone that made the first text appear later, and the stand-ins
+   below already keep the layout still. */
 @font-face{
   font-family:'Barlow Condensed';font-style:normal;font-weight:300;font-display:swap;
   src:url(/assets/fonts/barlow-condensed-300-latin-ext.woff2) format('woff2');
