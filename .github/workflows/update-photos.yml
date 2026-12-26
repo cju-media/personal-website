@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # Required to push changes
+    outputs:
+      changes_detected: ${{ steps.commit.outputs.changes_detected }}
 
     steps:
       - name: Checkout repository
@@ -30,8 +32,18 @@ jobs:
           python3 personal/photos/fetch_icloud_photos.py
 
       - name: Commit and Push Changes
+        id: commit
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Automated: Update photos from iCloud Shared Album"
           file_pattern: "personal/photos/images/* personal/photos/photos.json"
           branch: main
+
+  # The gallery is built into the site, and a push made with GITHUB_TOKEN does
+  # not trigger cloudflare_deploy.yml, so call it directly when the sync
+  # actually committed something.
+  deploy:
+    needs: update-photos
+    if: needs.update-photos.outputs.changes_detected == 'true'
+    uses: ./.github/workflows/cloudflare_deploy.yml
+    secrets: inherit
