@@ -9,6 +9,8 @@
   // committed anywhere), which is why `npx wrangler deploy` had no
   // reliable instructions for what to actually deploy.
   "assets": {
-    "directory": "_site"
+    "directory": "_site",
+    // Unknown URLs get _site/404.html (src/pages/404.njk) with a 404 status.
+    "not_found_handling": "404-page"
   }
 }

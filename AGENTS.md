@@ -10,7 +10,12 @@ with all styling scoped to it. Those conventions are worth keeping, because
 every page shares one stylesheet and one layout.
 
 ## 1. Page structure
-* Pages are `.njk` templates with front matter (`layout: base.njk`, `title`).
+* Pages are `.njk` templates with front matter (`layout: base.njk`, `title`,
+  `description`). The description is the text shown in search results and link
+  previews: one or two sentences, about 160 characters at most.
+* `src/_includes/partials/meta.njk` builds the search and share tags from that
+  data, and `sitemap.xml` lists every built page. `noindex: true` keeps a page
+  out of both.
 * `base.njk` supplies `<html>`, `<head>`, and `<body>` — a page template must
   never include them itself.
 * Shared markup belongs in `src/_includes/partials/`; shared data in
