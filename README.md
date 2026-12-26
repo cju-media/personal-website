@@ -159,7 +159,8 @@ folder there. Nothing needs editing here:
   changed, it commits the copy and deploys. To skip the wait, run it by hand
   from the Actions tab.
 - **`src/_data/works.js`** turns that copy into page data, and
-  `src/pages/music/work.njk` is the page. Builds never contact GitHub, so they
+  `src/pages/music/work.njk` is the page. The lists open the same page as a
+  pop-up. Builds never contact GitHub, so they
   work when it is down.
 
 What the page takes from a work's folder:

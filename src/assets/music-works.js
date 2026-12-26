@@ -1,5 +1,6 @@
 // Shared by the Originals, Arrangements and Media Scores lists and by each
-// work's page: the glitching titles and buttons, and the tag filter.
+// work's page: the glitching titles and buttons, the tag filter, and the
+// pop-up that shows a work on top of its list.
 (function() {
     const fontClasses = ['font1', 'font2', 'font3', 'font4', 'font5', 'font6'];
     const colors = ['#2F4F4F', '#4B0082', '#8B0000', '#000080', '#556B2F', '#8B4513', '#2E0854', '#191970'];
@@ -38,28 +39,121 @@
         span.classList.remove(...fontClasses);
     }
 
+    let popup = null; // { overlay, cleanup, opener }
+    let latestRequest = 0;
+    const listTitle = document.title;
+
+    function removePopup() {
+        latestRequest++; // Drop a work that is still loading
+        if (!popup) return;
+        const { overlay, cleanup, opener } = popup;
+        popup = null;
+        overlay.querySelectorAll('audio').forEach(audio => audio.pause());
+        cleanup();
+        overlay.remove();
+        document.body.style.overflow = '';
+        document.title = listTitle;
+        opener.focus({ preventScroll: true });
+    }
+
+    // Shows a work's own page as a pop-up, so there is one version of it.
+    async function showPopup(button) {
+        removePopup();
+        const request = latestRequest;
+        const response = await fetch(button.href);
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const work = page.getElementById('work');
+        if (!work) throw new Error('No work found at ' + button.href);
+        if (request !== latestRequest) return;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'work-overlay';
+        overlay.tabIndex = -1; // Keeps Escape working after a click inside
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', button.dataset.title);
+        overlay.append(...work.children);
+
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'card-close';
+        closeButton.setAttribute('aria-label', 'Close');
+        closeButton.textContent = '\u00d7';
+        overlay.querySelector('.work-card').prepend(closeButton);
+
+        // Going back returns to the list's address, and popstate closes it.
+        closeButton.addEventListener('click', () => history.back());
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) history.back();
+        });
+        overlay.addEventListener('keydown', event => {
+            if (event.key === 'Escape') history.back();
+        });
+
+        document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
+        document.title = page.title;
+        popup = { overlay, cleanup: window.initWorkCard(overlay), opener: button };
+        closeButton.focus();
+    }
+
+    function openWork(button) {
+        if (history.state && history.state.work === button.dataset.title) return; // Double click
+        history.pushState({ work: button.dataset.title }, '', button.href);
+        showPopup(button).catch(err => {
+            console.error('Error opening work:', err);
+            window.location.replace(button.href);
+        });
+    }
+
     function init() {
         if (window.musicWorksInitialized) return;
         window.musicWorksInitialized = true;
 
         document.querySelectorAll('.text-block1 .span-class').forEach(span => start(span, true));
 
-        document.querySelectorAll('.repo-button').forEach(button => {
-            const chars = button.querySelectorAll('.button-char');
-            button.addEventListener('mouseenter', () => chars.forEach(span => start(span, false)));
-            button.addEventListener('mouseleave', () => chars.forEach(stop));
-        });
+        // Captured on the document so that buttons in pop-ups glitch too.
+        const onHover = (type, action) => document.addEventListener(type, event => {
+            if (event.target instanceof Element && event.target.matches('.repo-button')) {
+                event.target.querySelectorAll('.button-char').forEach(action);
+            }
+        }, true);
+        onHover('mouseenter', span => start(span, false));
+        onHover('mouseleave', stop);
 
         const works = Array.from(document.querySelectorAll('.repo-button[data-title]'));
 
-        // Works used to open in a pop-up at #name, so send those links on.
+        works.forEach(button => button.addEventListener('click', event => {
+            // Leave "open in a new tab" clicks to the browser.
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            openWork(button);
+        }));
+
+        if (works.length) {
+            window.addEventListener('popstate', event => {
+                const title = event.state && event.state.work;
+                const button = title && works.find(item => item.dataset.title === title);
+                if (button) {
+                    showPopup(button).catch(() => window.location.reload());
+                } else {
+                    removePopup();
+                }
+            });
+        }
+
+        // Older links name a work as #name on its list.
         if (window.location.hash && works.length) {
             let name = '';
             try {
                 name = decodeURIComponent(window.location.hash.substring(1));
             } catch (err) { /* not one of ours */ }
-            const match = works.find(button => button.dataset.title === name);
-            if (match) window.location.replace(match.href);
+            const button = works.find(item => item.dataset.title === name);
+            if (button) {
+                history.replaceState(null, '', window.location.pathname);
+                openWork(button);
+            }
         }
 
         const filter = document.getElementById('tag-filter');

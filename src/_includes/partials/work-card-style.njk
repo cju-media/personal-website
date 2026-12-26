@@ -1,0 +1,195 @@
+{#- The dark card that shows one work: a pop-up on the lists, and the whole
+    content of the work's own page. -#}
+    <style>
+        .work-card, .parts-card {
+            position: relative;
+            box-sizing: border-box;
+            background: #222;
+            color: #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            font-family: sans-serif;
+        }
+
+        .work-card > * + * { margin-top: 20px; }
+
+        .work-overlay, .parts-overlay {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            outline: none;
+        }
+
+        .parts-overlay { z-index: 10000; background: rgba(0, 0, 0, 0.85); }
+        .parts-overlay[hidden] { display: none; }
+
+        .work-overlay .work-card, .parts-card {
+            width: 90%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .parts-card { max-width: 700px; }
+
+        .card-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            margin: 0;
+            padding: 0;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .work-card .card-title, .parts-card .card-title {
+            margin: 0 0 20px;
+            padding: 0 30px;
+            color: #d3d3d3;
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            font-weight: bold;
+            line-height: 1.2;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .work-card .panel {
+            background: #333;
+            padding: 20px;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+
+        .work-card .notes > :first-child { margin-top: 0; }
+        .work-card .notes > :last-child { margin-bottom: 0; }
+        .work-card .notes h1, .work-card .notes h2, .work-card .notes h3 { color: #fff; }
+        .work-card .notes a { color: #4da6ff; }
+        .work-card .notes a:hover { text-decoration: underline; }
+
+        .work-card figure { margin: 0; }
+        .work-card figure + figure { margin-top: 20px; }
+        .work-card figcaption { margin-bottom: 8px; }
+        .work-card audio { display: block; width: 100%; }
+
+        .work-card .score-viewer {
+            height: 85vh;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: #e6e6e6;
+            overflow-y: auto;
+            padding: 20px 0;
+            box-sizing: border-box;
+        }
+
+        .work-card .score-message {
+            color: #666;
+            font-family: monospace;
+            text-align: center;
+        }
+
+        .work-card .score-page {
+            margin: 0 auto 20px;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .work-card .score-page canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .work-card .repo-button, .parts-card .repo-button {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .work-card .repo-button:hover, .parts-card .repo-button:hover {
+            background-color: #555;
+            transform: scale(1.02);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+
+        .work-card .repo-button + .repo-button { margin-top: 10px; }
+
+        .parts-card .button-char {
+            display: inline-block;
+            width: 0.6em;
+            text-align: center;
+            vertical-align: bottom;
+            white-space: pre;
+        }
+
+        .parts-card .font1 { font-family: Arial, sans-serif; }
+        .parts-card .font2 { font-family: Times New Roman, serif; }
+        .parts-card .font3 { font-family: Courier New, monospace; }
+        .parts-card .font4 { font-family: essay-text, monospace; }
+        .parts-card .font5 { font-family: 'Playfair Display', serif; }
+        .parts-card .font6 { font-family: 'VT323', monospace; transform: scale(1.1); }
+
+        .parts-card .parts-tools {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .parts-card .parts-tools button {
+            padding: 6px 14px;
+            background: #333;
+            color: #aaa;
+            border: 1px solid #555;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .parts-card .parts-tools button:hover,
+        .parts-card .parts-tools button[aria-pressed="true"] {
+            background: #555;
+            color: #fff;
+        }
+
+        .parts-card .parts-tools button:disabled {
+            cursor: progress;
+            opacity: 0.7;
+        }
+
+        .parts-card .parts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .work-card, .parts-card { padding: 20px 15px; }
+            .work-overlay .work-card, .parts-card { width: 95%; }
+            .work-card .card-title, .parts-card .card-title { font-size: 1.5rem; }
+            .work-card .score-viewer { height: 80vh; }
+        }
+    </style>

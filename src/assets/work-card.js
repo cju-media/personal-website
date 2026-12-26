@@ -1,4 +1,5 @@
-// The score viewer and the parts list on each work's page.
+// The score viewer and the parts pop-up of a work's card, whether the card is
+// on the work's own page or in a pop-up on a list (see music-works.js).
 (function() {
     const PDFJS = '/assets/vendor/pdf.min.js';
     const PDFJS_WORKER = '/assets/vendor/pdf.worker.min.js';
@@ -54,11 +55,13 @@
         });
     }
 
-    async function showScore(viewer) {
-        await loadScript(PDFJS);
+    async function showScore(viewer, onClose) {
+        if (!window['pdfjs-dist/build/pdf']) await loadScript(PDFJS);
         const pdfjsLib = window['pdfjs-dist/build/pdf'];
         pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-        const pdf = await pdfjsLib.getDocument({ url: viewer.dataset.pdf, isEvalSupported: false }).promise;
+        const loading = pdfjsLib.getDocument({ url: viewer.dataset.pdf, isEvalSupported: false });
+        onClose(() => loading.destroy());
+        const pdf = await loading.promise;
 
         // Page 1 sets the size of the placeholders, so pages fit the width.
         const firstPage = await pdf.getPage(1);
@@ -84,12 +87,17 @@
             entries.forEach(({ target, isIntersecting }) => {
                 target.dataset.near = isIntersecting ? 'true' : '';
                 if (isIntersecting) {
-                    draw(target).catch(err => console.error('Error drawing page:', err));
+                    draw(target).catch(err => {
+                        // Closing the pop-up cancels pages that are still drawing.
+                        if (target.isConnected) console.error('Error drawing page:', err);
+                    });
                 } else {
                     target.replaceChildren();
                 }
             });
         }, { root: viewer, rootMargin: `${height * 3}px 0px` });
+
+        onClose(() => observer.disconnect());
 
         viewer.replaceChildren();
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -103,24 +111,26 @@
         }
     }
 
-    function initScore(viewer) {
+    function initScore(viewer, onClose) {
         // The viewer is well below the fold on most works, so wait for it.
         const observer = new IntersectionObserver(entries => {
             if (!entries.some(entry => entry.isIntersecting)) return;
             observer.disconnect();
-            showScore(viewer).catch(err => {
+            showScore(viewer, onClose).catch(err => {
+                if (!viewer.isConnected) return;
                 console.error('Error loading score:', err);
                 viewer.innerHTML = '<div class="score-message">The score could not be shown here. Use the button below to open it.</div>';
             });
         }, { rootMargin: '600px' });
         observer.observe(viewer);
+        onClose(() => observer.disconnect());
     }
 
-    function initParts(section) {
-        const list = section.querySelector('.parts-list');
+    function initParts(overlay, openButton) {
+        const list = overlay.querySelector('.parts-list');
         const parts = Array.from(list.children);
-        const sortButtons = section.querySelectorAll('[data-sort]');
-        const downloadButton = section.querySelector('.download-all');
+        const sortButtons = overlay.querySelectorAll('[data-sort]');
+        const downloadButton = overlay.querySelector('.download-all');
 
         function sortParts(order) {
             parts.sort((a, b) => {
@@ -137,7 +147,7 @@
 
         // Download every part as a single zip containing one folder
         async function downloadAll() {
-            const folderName = (section.dataset.title + ' - Parts').replace(/[\\/:*?"<>|]/g, '-');
+            const folderName = (overlay.dataset.title + ' - Parts').replace(/[\\/:*?"<>|]/g, '-');
             downloadButton.disabled = true;
             downloadButton.textContent = 'Preparing...';
             try {
@@ -167,13 +177,50 @@
         sortButtons.forEach(button => button.addEventListener('click', () => sortParts(button.dataset.sort)));
         downloadButton.addEventListener('click', downloadAll);
         sortParts('score');
+
+        const close = () => {
+            overlay.hidden = true;
+            openButton.focus();
+        };
+        openButton.addEventListener('click', () => {
+            overlay.hidden = false;
+            overlay.querySelector('.card-close').focus();
+        });
+        overlay.querySelector('.card-close').addEventListener('click', close);
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) close();
+        });
+        overlay.addEventListener('keydown', event => {
+            // Close only the parts, not a work's pop-up underneath.
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                close();
+            }
+        });
     }
 
+    // Sets up the card inside root. Returns a function that frees its score.
+    window.initWorkCard = function(root) {
+        const cleanups = [];
+        let closed = false;
+        const onClose = cleanup => closed ? cleanup() : cleanups.push(cleanup);
+
+        const viewer = root.querySelector('.score-viewer');
+        if (viewer) initScore(viewer, onClose);
+        const parts = root.querySelector('.parts-overlay');
+        if (parts) initParts(parts, root.querySelector('.open-parts'));
+
+        return () => {
+            closed = true;
+            cleanups.forEach(cleanup => cleanup());
+        };
+    };
+
     function init() {
-        if (window.musicWorkPageInitialized) return;
-        window.musicWorkPageInitialized = true;
-        document.querySelectorAll('#work-page-wrapper .score-viewer').forEach(initScore);
-        document.querySelectorAll('#work-page-wrapper .parts').forEach(initParts);
+        const work = document.getElementById('work');
+        if (!work || window.workCardInitialized) return;
+        window.workCardInitialized = true;
+        window.initWorkCard(work);
     }
 
     if (document.readyState === 'loading') {
