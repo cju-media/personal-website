@@ -1,0 +1,27 @@
+{#- Search and link-preview tags for every page. A page sets `title` and
+    `description` in its data; `image` and `imageAlt` swap the share image,
+    `noindex: true` keeps a page out of search and the sitemap, and
+    `personData: true` adds the structured data about Cameron. -#}
+{% set shareTitle = title + " · " + site.name %}
+{% set shareText = description or sectionIntro %}
+  {% if shareText %}<meta name="description" content="{{ shareText }}">
+  {% endif %}
+  {%- if noindex %}<meta name="robots" content="noindex">
+  {% else %}<link rel="canonical" href="{{ page.url | absoluteUrl(site.url) }}">
+  <meta property="og:url" content="{{ page.url | absoluteUrl(site.url) }}">
+  {% endif -%}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:title" content="{{ shareTitle }}">
+  {% if shareText %}<meta property="og:description" content="{{ shareText }}">
+  {% endif -%}
+  <meta property="og:image" content="{{ (image or site.image.path) | absoluteUrl(site.url) }}">
+  {% if image %}{% if imageAlt %}<meta property="og:image:alt" content="{{ imageAlt }}">
+  {% endif %}{% else %}<meta property="og:image:width" content="{{ site.image.width }}">
+  <meta property="og:image:height" content="{{ site.image.height }}">
+  <meta property="og:image:alt" content="{{ site.image.alt }}">
+  {% endif -%}
+  <meta name="twitter:card" content="summary_large_image">
+  {%- if personData %}
+  <script type="application/ld+json">{{ { "@context": "https://schema.org", "@graph": [ { "@type": "WebSite", "@id": site.url + "/#website", "name": site.name, "url": site.url + "/" }, site.person ] } | dump | safe }}</script>
+  {%- endif %}

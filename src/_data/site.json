@@ -1,0 +1,30 @@
+{
+  "url": "https://cju.media",
+  "name": "cju.media",
+  "image": {
+    "path": "/assets/share.jpg",
+    "alt": "Cameron Johnston-Ushijima performing at a laptop under blue stage light",
+    "width": 1200,
+    "height": 630
+  },
+  "person": {
+    "@type": "Person",
+    "@id": "https://cju.media/#person",
+    "name": "Cameron Johnston-Ushijima",
+    "alternateName": "Cameron Johnston",
+    "url": "https://cju.media/",
+    "image": "https://cju.media/assets/share.jpg",
+    "jobTitle": ["Composer", "Sound Artist", "Producer", "Programmer", "Audio/Video Engineer"],
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "California State University, Long Beach"
+    },
+    "sameAs": [
+      "https://www.youtube.com/channel/UC9ZuaJHgNrLciQUFvuNoQYQ",
+      "https://www.twitch.tv/cjumedia",
+      "https://github.com/cju-media",
+      "https://cjumedia.substack.com",
+      "https://cameronjohnston.bandcamp.com"
+    ]
+  }
+}

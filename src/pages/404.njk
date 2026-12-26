@@ -1,0 +1,17 @@
+---
+layout: base.njk
+title: Page Not Found
+description: "This page isn't on cju.media."
+permalink: /404.html
+noindex: true
+---
+<div class="content-page">
+  <h1>Page Not Found</h1>
+  <p>There's nothing at this address. The page may have moved, or the link may be mistyped.</p>
+  <ul class="section-links">
+    <li><a href="/">Home</a></li>
+    {% for item in nav %}
+    <li><a href="{{ item.href }}">{{ item.label }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
