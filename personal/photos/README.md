@@ -18,8 +18,7 @@ Due to security restrictions (CORS) that prevent reliable browser-based access t
 
 2.  **Frontend (Client-Side):**
     -   The live page is `src/pages/affects/photos.njk`, built and deployed
-        with the rest of the site. (`photos.html` here is the pre-rebuild
-        fragment, kept for reference.)
+        with the rest of the site.
     -   The build copies `photos.json` and `images/` to `/assets/photos/` (see
         `eleventy.config.js`), and the page loads both from there.
 
@@ -34,8 +33,6 @@ Due to security restrictions (CORS) that prevent reliable browser-based access t
 
 ## Files
 
--   `photos.html`: The pre-rebuild gallery fragment (superseded by
-    `src/pages/affects/photos.njk`).
 -   `fetch_icloud_photos.py`: The Python scraper.
 -   `photos.json`: The manifest of photos (generated).
 -   `images/`: The downloaded photos (generated).
