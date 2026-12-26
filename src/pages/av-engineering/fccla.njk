@@ -6,7 +6,7 @@ title: FCCLA Systems
 {% macro carousel(slides, label, note) %}
   <figure class="carousel" role="group" aria-roledescription="carousel" aria-label="{{ label }}">
     <div class="carousel-stage">
-      {% for c in slides %}<img src="/assets/fccla/{{ c.f }}.jpg" alt="{{ c.alt }}" data-title="{{ c.title }}" width="1600" height="900"{% if loop.first %} class="is-active is-shown"{% endif %}>
+      {% for c in slides %}{% set card = ("/assets/fccla/" + c.f + ".jpg") | webMedia %}<img src="{{ card.src }}"{% if card.srcset %} srcset="{{ card.srcset }}" sizes="(max-width: 1100px) 92vw, 1052px"{% endif %} loading="lazy" alt="{{ c.alt }}" data-title="{{ c.title }}" width="1600" height="900"{% if loop.first %} class="is-active is-shown"{% endif %}>
       {% endfor %}
     </div>
     <div class="carousel-bar">

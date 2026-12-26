@@ -8,6 +8,7 @@
 
   function closeItem(item) {
     item.classList.remove('open');
+    item.querySelector(':scope > a').setAttribute('aria-expanded', 'false');
     if (item._closeGlitch) item._closeGlitch();
   }
 
@@ -15,6 +16,7 @@
     const link = item.querySelector(':scope > a');
     const folder = item.querySelector('.nav-folder');
     if (!link || !folder) return;
+    link.setAttribute('aria-expanded', 'false');
     link.addEventListener('click', (e) => {
       if (!item.classList.contains('open')) {
         e.preventDefault();
@@ -22,6 +24,7 @@
           if (o !== item) closeItem(o);
         });
         item.classList.add('open');
+        link.setAttribute('aria-expanded', 'true');
         if (item._openGlitch) item._openGlitch();
       }
       // already open: let this tap follow the link normally
@@ -216,6 +219,7 @@
 
     return {
       start() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         if (!sizeLocked) lockSize();
         active = true;
         const now = Date.now();

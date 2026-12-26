@@ -1,0 +1,8 @@
+# Media copies and fonts carry their version in the file name or never change,
+# so browsers can keep them instead of asking about each one on every visit.
+/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
+/assets/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000

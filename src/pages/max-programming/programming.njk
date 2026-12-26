@@ -12,8 +12,6 @@ jaboVideos:
   - {id: LZRkSsVoOv0, title: "Skyrim But Every Kill Makes Me Faster…", note: "ItsJabo, with the speed tracker UI"}
 ---
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
     /* Scoped to avoid breaking the parent page; isolation styles removed so it inherits site styling */
     #programming-page-content {
         /* font-family: sans-serif;  <- Removed to inherit site font */
@@ -47,7 +45,7 @@ jaboVideos:
 
     .link {
         text-decoration: underline;
-        color: #8c979a;
+        color: #566063;
     }
     #programming-page-content {
         max-width: 1100px;
@@ -91,7 +89,7 @@ jaboVideos:
 
     <!-- Glitch Text Section -->
     <div class="text-block1">
-        <h1 class="glitch-header">
+        <h1 class="glitch-header" aria-label="Programming">
             <span class="span-class">P</span>
             <span class="span-class">R</span>
             <span class="span-class">O</span>
@@ -134,8 +132,6 @@ jaboVideos:
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
-
 <script>
     // 1. Glitch Text Script (Runs Immediately)
     (function() {
@@ -150,6 +146,7 @@ jaboVideos:
         };
 
         function changeFontRandomly(span) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             if (!span.dataset.original) {
                 span.dataset.original = span.innerText;
             }
@@ -171,6 +168,7 @@ jaboVideos:
         }
 
         function changeColorRandomly(span) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const randomColorIndex = Math.floor(Math.random() * colors.length);
             span.style.color = colors[randomColorIndex];
             const interval = Math.floor(Math.random() * (1500 - 800 + 1)) + 800;
@@ -266,7 +264,7 @@ jaboVideos:
 
                 if (paragraph2) {
                     paragraph2.innerHTML = "";
-                    paragraph2.innerHTML += ` <p class='unlink'> He was last working on: <a href="${latestCommitRepoUrl}" target="_blank" style="text-decoration: underline; color: #8c979a;">${latestCommitRepoName}</a> </p> `;
+                    paragraph2.innerHTML += ` <p class='unlink'> He was last working on: <a href="${latestCommitRepoUrl}" target="_blank" style="text-decoration: underline; color: #566063;">${latestCommitRepoName}</a> </p> `;
                 }
                 if (paragraph3) {
                      // Note: committedRepos.size tracks repos with *verified commits* by user in the batch we checked.
@@ -279,7 +277,7 @@ jaboVideos:
 
                      // Use the max of what we found to be honest about the scan
                      const repoCount = Math.max(committedRepos.size, repositories.length);
-                     paragraph3.innerHTML += ` <p class='unlink'> Cameron has ${totalCommits} commits across <a href="https://github.com/cju-media?tab=repositories" target="_blank" style="text-decoration: underline; color: #8c979a;">${repoCount} public repos. </a> </p> `;
+                     paragraph3.innerHTML += ` <p class='unlink'> Cameron has ${totalCommits} commits across <a href="https://github.com/cju-media?tab=repositories" target="_blank" style="text-decoration: underline; color: #566063;">${repoCount} public repos. </a> </p> `;
                 }
             } catch (error) {
                 console.error("Error fetching GitHub data:", error);

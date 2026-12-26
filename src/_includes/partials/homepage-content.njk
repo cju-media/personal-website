@@ -14,13 +14,20 @@
         }
     };
     // Media pool — baked in at build time from src/_data/media.json, no
-    // network fetch. Kept as a function returning a Promise so every
+    // network fetch, with each original swapped for its web-sized copies
+    // (see webMedia in eleventy.config.js). Kept as a function returning a Promise so every
     // existing `loadMedia().then(mediaData => ...)` call site below is
     // unchanged.
-    const MEDIA_DATA = {{ media | dump | safe }};
+    const MEDIA_DATA = {
+        {%- for album, links in media %}
+        {{ album | dump | safe }}: [{% for link in links %}{{ link | webMedia | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %}]{% if not loop.last %},{% endif %}
+        {%- endfor %}
+    };
     function loadMedia() {
         return Promise.resolve(MEDIA_DATA);
     }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Size the hero to exactly fill the viewport below the header, so the
     // name centers in the actual visible window (not just within its own
@@ -93,15 +100,6 @@
                 sessionStorage.setItem('visited', 'true');
             }
 
-            // 1. Setup Headshots
-            var headshots = mediaData.headshots || [];
-            if (headshots.length > 0) {
-                var randomIndexHeadshots1 = Math.floor(Math.random() * headshots.length);
-                var headshot1 = headshots[randomIndexHeadshots1];
-                var myHeadshot1 = document.getElementById("myHeadshot1");
-                if(myHeadshot1) myHeadshot1.src = headshot1;
-            }
-
             // Continue with letters setup...
             setupLetters(staggerTime);
         });
@@ -120,6 +118,8 @@
                 // Store index for delay calculation later
                 span.dataset.charIndex = index;
                 allLetters.push(span);
+
+                if (reducedMotion) return; // letters simply stay in place
 
                 // Keep the wide fly-in range
                 const randomX = (Math.random() - 0.5) * 2400;
@@ -218,6 +218,7 @@
         };
 
         function changeFontRandomly(span) {
+            if (reducedMotion) return;
             span.dataset.looping = "true";
             if (!isHeaderVisible) {
                 span.dataset.looping = "false";
@@ -254,6 +255,7 @@
 
             const randomColorIndex = Math.floor(Math.random() * colors.length);
             span.style.color = colors[randomColorIndex];
+            if (reducedMotion) return; // keep one color, no flicker
             const interval = Math.floor(Math.random() * (1500 - 800 + 1)) + 800;
             setTimeout(() => changeColorRandomly(span), interval);
         }
@@ -267,8 +269,6 @@
 </script>
 
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
     /* REMOVED THE HTML/BODY LOCK HERE */
 
     .font1 { font-family: Arial, sans-serif; }
@@ -393,15 +393,15 @@
 
     <div class="container1">
         <div class="text-block1">
-            <h1>
+            <h1 aria-label="Cameron">
                 <span class="span-class">C</span><span class="span-class">A</span><span class="span-class">M</span><span class="span-class">E</span><span class="span-class">R</span><span class="span-class">O</span><span class="span-class">N</span>
             </h1>
             <br>
-            <h1>
+            <h1 aria-label="Johnston">
                 <span class="span-class">J</span><span class="span-class">O</span><span class="span-class">H</span><span class="span-class">N</span><span class="span-class">S</span><span class="span-class">T</span><span class="span-class">O</span><span class="span-class">N</span>
             </h1>
             <br>
-             <h1>
+             <h1 aria-label="Ushijima">
                 <span class="span-class">U</span><span class="span-class">S</span><span class="span-class">H</span><span class="span-class">I</span><span class="span-class">J</span><span class="span-class">I</span><span class="span-class">M</span><span class="span-class">A</span>
             </h1>
         </div>
@@ -509,7 +509,10 @@
     .hp-mid-wrapper .video-container:hover .media-holder video,
     .hp-mid-wrapper .image-container:hover .media-holder img,
     .hp-mid-wrapper .video-container:hover .media-holder img,
-    .hp-mid-wrapper .video-container:hover .cropped-image {
+    .hp-mid-wrapper .video-container:hover .cropped-image,
+    .hp-mid-wrapper a:focus-visible .cropped-image,
+    .hp-mid-wrapper a:focus-visible .cropped-video,
+    .hp-mid-wrapper a:focus-visible .media-holder {
         filter: blur(0px);
     }
 
@@ -559,6 +562,14 @@
     .glitch-char { 
         display: inline-block; 
     }
+    /* Each letter is its own inline-block, so without this a label could wrap
+       in the middle of a word on a phone ("ENGINE / ER"). */
+    .glitch-word {
+        white-space: nowrap;
+    }
+    @media screen and (max-width: 480px) {
+        .hp-mid-wrapper .text-overlay, .hp-mid-wrapper .text-overlay1 { padding: 12px 16px; letter-spacing: 1.5px; }
+    }
 
     @media screen and (max-width: 768px) {
         /* overflow-x is clipped at every width by the base rule above; this
@@ -569,15 +580,15 @@
 </style>
 
     <section class="hidden-slide"><a href="/av-engineering/production/" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='mid-av' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">AUDIO/VIDEO ENGINEER</h2></div></a></section>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='mid-av' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">AUDIO/VIDEO ENGINEER</h2></div></a></section>
     <section class="hidden-slide"><a href="/music/" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='mid-composer' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay">COMPOSER</h2></div></a></section>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='mid-composer' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay">COMPOSER</h2></div></a></section>
     <section class="hidden-slide"><a href="/music/sound-artist/" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='sound' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay">SOUND ARTIST</h2></div></a></section>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='sound' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay">SOUND ARTIST</h2></div></a></section>
 
     <section class="hidden-slide">
         <a href="/conductor/laptop-ensemble/" class="video-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video>
             <div id='mid-laptop' class='media-holder'></div>
             <div class="text-wrapper"><h2 class="text-overlay1">LAPTOP PERFORMER</h2></div>
         </a>
@@ -585,21 +596,22 @@
 
     <section class="hidden-slide">
         <a href="/video-art/highlights/" class="video-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video>
             <div id='mid-video' class='media-holder'></div>
             <div class="text-wrapper"><h2 class="text-overlay1">VIDEO ARTIST</h2></div>
         </a>
     </section>
 
     <section class="hidden-slide"><a href="/max-programming/programming/" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='mid-programmer' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">PROGRAMMER</h2></div></a></section>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='mid-programmer' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">PROGRAMMER</h2></div></a></section>
     <section class="hidden-slide"><a href="/music/originals/" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='mid-producer' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">PRODUCER</h2></div></a></section>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='mid-producer' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">PRODUCER</h2></div></a></section>
     <section class="hidden-slide"><a href="/conductor/new-music-ensemble/" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='mid-conductor' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">CONDUCTOR</h2></div></a></section>
-    <section class="hidden-slide"><a href="#" class="image-container">
-            <video autoplay loop muted playsinline class="noise-bg"></video><div id='mid-lighting' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">LIGHTING DESIGNER</h2></div></a></section>
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='mid-conductor' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">CONDUCTOR</h2></div></a></section>
+    <section class="hidden-slide"><a href="/av-engineering/lighting/" class="image-container">
+            <video loop muted playsinline class="noise-bg" aria-hidden="true" tabindex="-1"></video><div id='mid-lighting' class='media-holder'></div><div class="text-wrapper"><h2 class="text-overlay1">LIGHTING DESIGNER</h2></div></a></section>
 
+    <script src="/assets/lazy-video.js"></script>
     <script>
         (function() {
             // Wait for media loading
@@ -703,99 +715,126 @@
 
                     const text = el.innerText;
                     el.innerHTML = ''; // Clear existing text
-                    for (let char of text) {
-                        const span = document.createElement('span');
-                        span.innerText = char;
-                        span.className = 'glitch-char';
-                        // Handle spaces visually
-                        if (char === ' ') {
-                           span.style.whiteSpace = 'pre';
+                    // Screen readers get the plain words, not the letters.
+                    el.setAttribute('aria-label', text);
+                    text.split(' ').forEach((word, i) => {
+                        if (i) el.appendChild(document.createTextNode(' '));
+                        const wordEl = document.createElement('span');
+                        wordEl.className = 'glitch-word';
+                        for (const char of word) {
+                            const span = document.createElement('span');
+                            span.innerText = char;
+                            span.className = 'glitch-char';
+                            wordEl.appendChild(span);
                         }
-                        el.appendChild(span);
-                        
-                        // DO NOT Start effects immediately
-                        // changeFontRandomly(span);
-                    }
+                        el.appendChild(wordEl);
+                    });
                 });
             }
 
-            let timeouts = {};
+            // Each tile loads its first photo or clip when it comes near the
+            // screen, and only keeps rotating while it stays there. A visit
+            // that never scrolls that far never downloads them.
+            const tiles = {};
 
-            function swapWithDelay(elementId, mediaList) {
-                const holder = document.getElementById(elementId);
-                if (!holder) return;
+            function removeMedia(tile) {
+                clearTimeout(tile.timer);
+                if (!tile.el) return;
+                if (tile.el.tagName === 'VIDEO') siteVideo.release(tile.el);
+                tile.el.remove();
+                tile.el = null;
+            }
 
-                if (timeouts[elementId]) clearTimeout(timeouts[elementId]);
+            function setNear(elementId, near) {
+                const tile = tiles[elementId];
+                if (!tile || tile.near === near) return;
+                tile.near = near;
+                if (near && (!tile.el || tile.due)) nextMedia(elementId);
+            }
+
+            function swapWithDelay(elementId) {
+                const tile = tiles[elementId];
+                if (reducedMotion) return; // one still per tile, no rotation
+                if (!tile.near) { tile.due = true; return; }
 
                 // Clear out the element entirely (except the noise background)
-                const mediaEls = holder.querySelectorAll('img, video');
-                mediaEls.forEach(el => el.remove());
+                removeMedia(tile);
 
                 // Wait 2000ms showing the static background, then inject next
-                setTimeout(() => {
-                    injectMedia(elementId, mediaList);
+                tile.timer = setTimeout(() => {
+                    if (tile.near) nextMedia(elementId);
+                    else tile.due = true;
                 }, 2000);
             }
 
-            function injectMedia(elementId, mediaList) {
+            function nextMedia(elementId) {
+                const tile = tiles[elementId];
                 const holder = document.getElementById(elementId);
-                if (!holder || !mediaList || mediaList.length === 0) return;
+                if (!holder || tile.loading) return;
+                tile.loading = true;
+                tile.due = false;
+                removeMedia(tile);
 
-                const url = getNextVideo(elementId, mediaList);
-                const isVideo = url.match(/\.(mp4|mov|webm)(\?.*)?$/i);
+                const item = getNextVideo(elementId, tile.list);
+                // With reduced motion a clip is shown as its first frame.
+                const asVideo = item.type === 'video' && !(reducedMotion && item.poster);
+                const el = document.createElement(asVideo ? 'video' : 'img');
+                el.className = asVideo ? 'cropped-video' : 'cropped-image';
 
-                let el;
-                if (isVideo) {
-                    el = document.createElement("video");
-                    el.src = url;
-                    el.className = "cropped-video";
-                    el.autoplay = true;
+                el.style.position = "absolute";
+                el.style.top = "50%";
+                el.style.left = "50%";
+                el.style.transform = "translate(-50%, -50%) scale(1.15)";
+                el.style.width = "100%";
+                el.style.height = "100%";
+                el.style.objectFit = "cover";
+
+                const show = () => {
+                    tile.loading = false;
+                    tile.el = el;
+                    holder.appendChild(el);
+                };
+
+                if (asVideo) {
                     el.muted = true;
                     el.playsInline = true;
-
-                    el.style.position = "absolute";
-                    el.style.top = "50%";
-                    el.style.left = "50%";
-                    el.style.transform = "translate(-50%, -50%) scale(1.15)";
-                    el.style.width = "100%";
-                    el.style.height = "100%";
-                    el.style.objectFit = "cover";
-
-                    el.onended = () => swapWithDelay(elementId, mediaList);
+                    el.setAttribute('aria-hidden', 'true');
+                    el.tabIndex = -1;
+                    el.onended = () => swapWithDelay(elementId);
 
                     const mediaReadyPromise = new Promise(resolve => {
                         el.oncanplaythrough = resolve;
                         setTimeout(resolve, 3000);
                     });
+                    el.preload = 'auto';
+                    siteVideo.setSource(el, item.src, item.small);
 
                     mediaReadyPromise.then(() => {
-                        holder.appendChild(el);
-                        el.play().catch(() => {});
+                        show();
+                        el.addEventListener('canplay', () => {
+                            if (tile.near && !el.ended) el.play().catch(() => {});
+                        });
+                        if (tile.near && !reducedMotion) el.play().catch(() => {});
                     });
                 } else {
-                    el = document.createElement("img");
-                    el.src = url;
-                    el.className = "cropped-image";
-
-                    el.style.position = "absolute";
-                    el.style.top = "50%";
-                    el.style.left = "50%";
-                    el.style.transform = "translate(-50%, -50%) scale(1.15)";
-                    el.style.width = "100%";
-                    el.style.height = "100%";
-                    el.style.objectFit = "cover";
-
+                    // The tile's label already says what it links to.
+                    el.alt = '';
                     const mediaReadyPromise = new Promise(resolve => {
                         el.onload = resolve;
                         el.onerror = resolve;
                     });
+                    if (item.srcset) {
+                        // On phones a tile is taller than it is wide, so the
+                        // photo is cropped at the sides and drawn wider than it.
+                        el.sizes = '(max-width: 768px) 560px, 95vw';
+                        el.srcset = item.srcset;
+                    }
+                    el.src = item.type === 'video' ? item.poster : item.src;
 
                     mediaReadyPromise.then(() => {
-                        holder.appendChild(el);
+                        show();
                         const randomDelay = Math.floor(Math.random() * (15000 - 5000 + 1)) + 5000;
-                        timeouts[elementId] = setTimeout(() => {
-                            swapWithDelay(elementId, mediaList);
-                        }, randomDelay);
+                        tile.timer = setTimeout(() => swapWithDelay(elementId), randomDelay);
                     });
                 }
             }
@@ -813,10 +852,18 @@
                     "mid-laptop": perfVids
                 };
 
+                const mediaObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        setNear(entry.target.querySelector('.media-holder').id, entry.isIntersecting);
+                    });
+                }, { rootMargin: "400px 0px" });
+
                 for (let id in mediaMaps) {
                     const list = mediaMaps[id];
-                    if (list && list.length > 0) {
-                        injectMedia(id, list);
+                    const holder = document.getElementById(id);
+                    if (holder && list && list.length > 0) {
+                        tiles[id] = { list, near: false };
+                        mediaObserver.observe(holder.closest('section'));
                     }
                 }
 
@@ -869,8 +916,11 @@
                 // once from our own origin and hand every tile the same
                 // blob URL instead.
                 const noiseVideos = document.querySelectorAll('.hp-mid-wrapper .noise-bg');
-                const NOISE_URL = '/assets/noise4.mov';
+                // One second of noise4.mov, compressed harder; it only
+                // shows for a moment behind the photos and clips.
+                const NOISE_URL = '/assets/noise4-web.mp4';
                 const playIfNear = (slide) => {
+                    if (reducedMotion) return;
                     const r = slide.getBoundingClientRect();
                     if (r.bottom > -200 && r.top < window.innerHeight + 200) {
                         slide.querySelectorAll('.noise-bg').forEach((video) => {
@@ -882,7 +932,7 @@
                     noiseVideos.forEach((video) => { video.src = src; });
                     document.querySelectorAll('.hp-mid-wrapper .hidden-slide').forEach(playIfNear);
                 };
-                fetch(NOISE_URL)
+                fetch(NOISE_URL, { priority: 'low' })
                     .then((res) => { if (!res.ok) throw new Error(res.status); return res.blob(); })
                     .then((blob) => useNoiseSrc(URL.createObjectURL(blob)))
                     .catch(() => useNoiseSrc(NOISE_URL));
@@ -890,11 +940,11 @@
                 const noiseObserver = new IntersectionObserver((entries) => {
                     entries.forEach((entry) => {
                         // .media-holder's own video is swapped out over time by
-                        // injectMedia() below, so it's queried fresh here each
+                        // nextMedia() above, so it's queried fresh here each
                         // time rather than captured once at setup.
                         const videos = entry.target.querySelectorAll('.noise-bg, .media-holder video');
                         videos.forEach((video) => {
-                            if (entry.isIntersecting) {
+                            if (entry.isIntersecting && !reducedMotion) {
                                 video.play().catch(() => {});
                             } else {
                                 video.pause();
@@ -920,6 +970,7 @@
                     // pre-resize layout, so it's deferred one frame — by
                     // then sizeHero has run and layout has caught up with it.
                     requestAnimationFrame(() => {
+                        if (reducedMotion) return;
                         const r = el.getBoundingClientRect();
                         if (r.bottom > -200 && r.top < window.innerHeight + 200) {
                             el.querySelectorAll('.noise-bg, .media-holder video').forEach((video) => {
@@ -946,6 +997,7 @@
                 // 6. SETUP HOVER TRIGGERS — glitch only runs while the pointer
                 // is actually over a tile, on every screen size.
                 document.querySelectorAll('.hp-mid-wrapper .image-container, .hp-mid-wrapper .video-container, .hp-mid-wrapper .media-container').forEach(container => {
+                    if (reducedMotion) return;
                     container.addEventListener('mouseenter', () => {
                         const spans = container.querySelectorAll('.glitch-char');
                         const now = Date.now();
@@ -994,7 +1046,19 @@
                     var randomIndexHeadshots = Math.floor(Math.random() * headshots.length);
                     var headshot = headshots[randomIndexHeadshots];
                     var myHeadshot = document.getElementById("myHeadshot");
-                    if (myHeadshot) myHeadshot.src = headshot;
+                    if (myHeadshot) {
+                        // Size and candidates first, so the space is reserved
+                        // and only the right copy is downloaded.
+                        if (headshot.width) {
+                            myHeadshot.width = headshot.width;
+                            myHeadshot.height = headshot.height;
+                        }
+                        if (headshot.srcset) {
+                            myHeadshot.sizes = '(max-width: 1000px) 92vw, 48vw';
+                            myHeadshot.srcset = headshot.srcset;
+                        }
+                        myHeadshot.src = headshot.src;
+                    }
                 }
 
                 startBioObserver();
@@ -1102,7 +1166,7 @@
     </style>
 
     <div class="bio-container bio-hidden">
-        <img id="myHeadshot" class="image-left">
+        <img id="myHeadshot" class="image-left" alt="Portrait of Cameron Johnston-Ushijima" loading="lazy" decoding="async">
 
         <div class="text-block">
             <p>Cameron Johnston-Ushijima is a composer, sound artist, producer, and programmer. He describes himself as “media

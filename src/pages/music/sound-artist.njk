@@ -39,7 +39,7 @@ title: Sound Artist
     <br>
     <button id="play-sample" disabled>Play Random Sample</button>
     <button id="play-oscillator" disabled>Play Oscillator</button>
-    <div id="status">Initializing...</div>
+    <div id="status" role="status">Initializing...</div>
 
     <script>
     (function() {
@@ -77,7 +77,7 @@ title: Sound Artist
         // Exposed error handler
         window.rnboError = function() {
             statusDiv.textContent = 'Error: Failed to load RNBO library.';
-            statusDiv.style.color = 'red';
+            statusDiv.style.color = '#b00020';
         };
 
         async function loadPatcher() {

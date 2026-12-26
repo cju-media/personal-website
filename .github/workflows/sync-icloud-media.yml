@@ -2,12 +2,14 @@ name: Sync Media from iCloud
 
 on:
   schedule:
-    # Run every day at midnight UTC
-    - cron: '0 0 * * *'
+    # Run every day at 00:20 UTC. Off the hour, because update-photos.yml
+    # pushes to main at the top of every hour and the two would collide.
+    - cron: '20 0 * * *'
   workflow_dispatch:
   push:
     paths:
       - 'sync_media_icloud.py'
+      - 'optimize_media.py'
       - '.github/workflows/sync-icloud-media.yml'
 
 jobs:
@@ -31,19 +33,31 @@ jobs:
         run: |
           python3 sync_media_icloud.py
 
+      # Makes the web-sized copies the pages load, for new album items and for
+      # anything else that has none yet (media.cju.media files, the Photos
+      # gallery, event photos). Finished files are skipped. A problem here must
+      # not hold back the sync itself: pages fall back to the originals.
+      - name: Make web-sized copies
+        continue-on-error: true
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          pip install --quiet "pillow==12.0.0"
+          python3 optimize_media.py
+
       - name: Commit and Push Changes
         id: commit
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "Automated: Sync media from iCloud Shared Albums"
-          file_pattern: "assets/content/* src/_data/media.json"
+          file_pattern: "assets/content/* assets/optimized/* src/_data/media.json src/_data/mediaVariants.json"
 
   # A push made with GITHUB_TOKEN does not trigger other workflows, so the
   # sync commit above would never set off cloudflare_deploy.yml on its own
   # and synced media would sit in the repo unpublished. Call the deploy
-  # directly, and only when the sync actually committed something.
+  # directly, and only when the sync actually committed something. A run on a
+  # branch commits to that branch, so there is nothing on main to publish.
   deploy:
     needs: sync-media
-    if: needs.sync-media.outputs.changes_detected == 'true'
+    if: github.ref == 'refs/heads/main' && needs.sync-media.outputs.changes_detected == 'true'
     uses: ./.github/workflows/cloudflare_deploy.yml
     secrets: inherit

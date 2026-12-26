@@ -5,8 +5,6 @@ title: The Way
 <!-- Way Page Fragment -->
 <div id="way-page-wrapper">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
         /* Scoped Styles */
         #way-page-wrapper {
             font-family: sans-serif;
@@ -252,12 +250,12 @@ title: The Way
 
     <!-- MIDI Modal -->
     <div id="midi-modal-overlay">
-        <div id="midi-modal-content">
-            <button id="midi-modal-close">&times;</button>
+        <div id="midi-modal-content" role="dialog" aria-modal="true" aria-labelledby="midi-modal-title">
+            <button id="midi-modal-close" aria-label="Close score player">&times;</button>
             <h2 id="midi-modal-title">Score Player</h2>
 
             <div class="osmd-controls">
-                <button id="osmd-play-pause-btn" disabled title="Play">
+                <button id="osmd-play-pause-btn" disabled title="Play" aria-label="Play or pause">
                     <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                 </button>
@@ -265,7 +263,7 @@ title: The Way
 
             <div class="visualizers-container">
                 <div id="osmd-loading-wrapper" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10;">
-                    <div id="osmd-loading" style="color: #000; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 4px; text-align: center; font-family: monospace; display: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">Loading Score...</div>
+                    <div id="osmd-loading" role="status" style="color: #000; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 4px; text-align: center; font-family: monospace; display: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">Loading Score...</div>
                 </div>
                 <div id="osmd-container">
                 </div>
@@ -274,7 +272,7 @@ title: The Way
     </div>
 
     <div class="text-block1">
-        <h1>
+        <h1 aria-label="The Way">
             <span class="span-class">T</span>
             <span class="span-class">H</span>
             <span class="span-class">E</span>
@@ -357,6 +355,7 @@ title: The Way
                     },
 
                     loopFont(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             // Change Font
                             this.fontClasses.forEach(fontClass => span.classList.remove(fontClass));
@@ -381,6 +380,7 @@ title: The Way
                     },
 
                     loopColor(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             // Change Color
                             const randomColorIndex = Math.floor(Math.random() * this.colors.length);
@@ -547,7 +547,7 @@ title: The Way
                     })
                     .catch(error => {
                         console.error('Error fetching The Way folders:', error);
-                        container.innerHTML = `<div class="loading" style="color: red;">Error loading folders. Please try again later.</div>`;
+                        container.innerHTML = `<div class="loading" style="color: #b00020;">Error loading folders. Please try again later.</div>`;
                     });
 
                 // Global instances for OSMD and AudioPlayer
@@ -629,6 +629,7 @@ title: The Way
                     }
 
                     modal.style.display = 'flex';
+                    document.getElementById('midi-modal-close').focus();
                     document.body.style.overflow = 'hidden';
 
                     // Fetch and Load the XML file

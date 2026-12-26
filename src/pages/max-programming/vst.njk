@@ -5,8 +5,6 @@ title: VST Plugins
 <!-- VST Plugins Page Fragment -->
 <div id="vst-plugins-page-wrapper">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=VT323&display=swap');
-
         /* Scoped Styles */
         #vst-plugins-page-wrapper {
             font-family: sans-serif;
@@ -153,7 +151,7 @@ title: VST Plugins
     </style>
 
     <div class="text-block1">
-        <h1>
+        <h1 aria-label="VST Plugins">
             <span class="span-class">V</span>
             <span class="span-class">S</span>
             <span class="span-class">T</span>
@@ -230,6 +228,7 @@ title: VST Plugins
                     },
 
                     loopFont(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             // Change Font
                             this.fontClasses.forEach(fontClass => span.classList.remove(fontClass));
@@ -254,6 +253,7 @@ title: VST Plugins
                     },
 
                     loopColor(span) {
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                         const tick = () => {
                             // Change Color
                             const randomColorIndex = Math.floor(Math.random() * this.colors.length);
@@ -395,7 +395,7 @@ title: VST Plugins
                     })
                     .catch(error => {
                         console.error('Error fetching VST plugins:', error);
-                        repoListContainer.innerHTML = `<div class="loading" style="color: red;">Error loading VST plugins. Please try again later.</div>`;
+                        repoListContainer.innerHTML = `<div class="loading" style="color: #b00020;">Error loading VST plugins. Please try again later.</div>`;
                     });
             }
 
